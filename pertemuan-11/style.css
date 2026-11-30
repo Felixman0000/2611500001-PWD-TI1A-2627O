@@ -217,7 +217,41 @@ footer p {
   color: #2e7d32;
 }
 
-/* Layout untuk viewport yang lebih lebar */
+/* Database Contacts */
+.database-contacts {
+  margin-top: 20px;
+}
+
+.contact-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.contact-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #003366;
+  padding: 14px;
+}
+
+.contact-card h4 {
+  margin: 0 0 10px;
+  color: #003366;
+}
+
+.contact-card p {
+  margin: 5px 0;
+  line-height: 1.5;
+}
+
+.submission-result {
+  margin-top: 20px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
 @media (min-width: 768px) {
   nav {
     margin-top: 16px;
@@ -245,5 +279,9 @@ footer p {
 
   .nav-toggle {
     display: none;
+  }
+
+  .contact-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

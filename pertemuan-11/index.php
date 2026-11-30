@@ -1,6 +1,23 @@
 <?php
 session_start();
 include 'fungsi.php';
+include 'koneksi.php';
+
+// P11: Mengambil seluruh data kontak dari tabel MySQL.
+$daftarKontak = [];
+$pesanDatabase = "";
+$sqlKontak = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan
+              FROM tbl_kontak_2611500001
+              ORDER BY id ASC";
+
+if ($hasilKontak = mysqli_query($koneksi, $sqlKontak)) {
+	while ($barisKontak = mysqli_fetch_assoc($hasilKontak)) {
+		$daftarKontak[] = $barisKontak;
+	}
+	mysqli_free_result($hasilKontak);
+} else {
+	$pesanDatabase = "Data kontak tidak dapat diambil dari basis data.";
+}
 
 if (
 	$_SERVER["REQUEST_METHOD"] === "POST" &&
@@ -387,6 +404,32 @@ switch ($programStudi) {
 					<?php endforeach; ?>
 				</article>
 			<?php endif; ?>
+
+			<article class="database-contacts" aria-live="polite">
+				<h3>Daftar Kontak dari Basis Data</h3>
+
+				<?php if ($pesanDatabase !== ""): ?>
+					<p class="form-feedback-error" role="alert"><?= bersihkan($pesanDatabase) ?></p>
+				<?php elseif ($daftarKontak === []): ?>
+					<p>Belum ada data kontak yang tersedia.</p>
+				<?php else: ?>
+					<div class="contact-list">
+						<?php foreach ($daftarKontak as $kontak): ?>
+							<article class="contact-card">
+								<h4><?= bersihkan((string) ($kontak["nama"] ?? "")) ?></h4>
+								<p><strong>ID:</strong> <?= bersihkan((string) ($kontak["id"] ?? "")) ?></p>
+								<p><strong>Email:</strong> <?= bersihkan((string) ($kontak["email"] ?? "")) ?></p>
+								<p><strong>Semester:</strong> <?= bersihkan((string) ($kontak["semester"] ?? "")) ?></p>
+								<p><strong>Tanggal:</strong> <?= bersihkan((string) ($kontak["tanggal"] ?? "")) ?></p>
+								<p><strong>Jenis Pesan:</strong> <?= bersihkan((string) ($kontak["jenis_pesan"] ?? "")) ?></p>
+								<p><strong>Minat:</strong> <?= bersihkan((string) ($kontak["minat"] ?? "")) ?></p>
+								<p><strong>Program Studi:</strong> <?= bersihkan((string) ($kontak["prodi"] ?? "")) ?></p>
+								<p><strong>Pesan:</strong> <?= nl2br(bersihkan((string) ($kontak["pesan"] ?? ""))) ?></p>
+							</article>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+			</article>
 		</section>
 
 		<section id="rencana-kegiatan">
@@ -486,6 +529,51 @@ switch ($programStudi) {
 					</p>
 				</article>
 			<?php endif; ?>
+		</section>
+
+		<section id="data-kontak">
+			<h2>Data Kontak</h2>
+
+			<?php if ($pesanDatabase !== ""): ?>
+				<p class="form-feedback-error" role="alert"><?= bersihkan($pesanDatabase) ?></p>
+			<?php endif; ?>
+
+			<table>
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nama</th>
+						<th>Email</th>
+						<th>Semester</th>
+						<th>Tanggal</th>
+						<th>Jenis Pesan</th>
+						<th>Minat</th>
+						<th>Program Studi</th>
+						<th>Pesan</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if ($daftarKontak === []): ?>
+						<tr>
+							<td colspan="9">Tidak ada data kontak yang tersedia.</td>
+						</tr>
+					<?php else: ?>
+						<?php foreach ($daftarKontak as $kontak): ?>
+							<tr>
+								<td><?= bersihkan($kontak["id"]) ?></td>
+								<td><?= bersihkan($kontak["nama"]) ?></td>
+								<td><?= bersihkan($kontak["email"]) ?></td>
+								<td><?= bersihkan($kontak["semester"]) ?></td>
+								<td><?= bersihkan($kontak["tanggal"]) ?></td>
+								<td><?= bersihkan($kontak["jenis_pesan"]) ?></td>
+								<td><?= bersihkan($kontak["minat"]) ?></td>
+								<td><?= bersihkan($kontak["prodi"]) ?></td>
+								<td><?= bersihkan($kontak["pesan"]) ?></td>
+							</tr>
+						<?php endforeach; ?>
+					<?php endif; ?>
+				</tbody>
+			</table>
 		</section>
 	</main>
 
