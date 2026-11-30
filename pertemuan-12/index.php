@@ -164,11 +164,11 @@ unset($_SESSION["form_errors"]);
 unset($_SESSION["status_validasi"]);
 unset($_SESSION["old_input"]);
 // P6
-$nim = "2611500001
-$namaMahasiswa = "Felix Sebastian"
+$nim = "2611500001";
+$namaMahasiswa = "Felix Sebastian";
 $programStudi = "TI;
 $tahunAkademik = "2026/2027";
-$semester = 1
+$semester = 1;
 $ipk = 0;
 $statusAktif = true;
 $catatanTambahan = null;
@@ -255,9 +255,6 @@ bersihkan(NAMA_MATA_KULIAH); ?></strong> pada tahun akademik <?= bersihkan($tahu
 <h3>Target Belajar (Perulangan for)</h3>
 <ol>
 
-Pemrograman Web Dasar (IS205) | Pertemuan 12
-
-Modul P12 - PWD OBE 2026/2027 Gasal v2.0 | Halaman 19 | Yohanes Setiawan Japriadi
 <?php
 // Perulangan for tanpa larik
 for ($i = 1; $i <= 5; $i++) {
