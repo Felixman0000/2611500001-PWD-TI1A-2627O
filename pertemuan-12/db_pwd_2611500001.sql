@@ -1,65 +1,26 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
---
--- Host: localhost:3306
--- Waktu pembuatan: 16 Nov 2026 pada 02.50
--- Versi server: 8.4.3
--- Versi PHP: 8.3.33
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Basis data: `db_pwd_2611500001`
---
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `tbl_kontak_2611500001`
---
-
-CREATE TABLE `tbl_kontak_2611500001` (
-  `id` int NOT NULL,
-  `nama` varchar(50) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `semester` tinyint NOT NULL,
-  `tanggal` date NOT NULL,
-  `jenis_pesan` varchar(20) NOT NULL,
-  `minat` varchar(50) NOT NULL,
-  `prodi` varchar(2) NOT NULL,
-  `pesan` varchar(300) NOT NULL
+CREATE TABLE `tbl_kontak_nim` (
+`id` int NOT NULL,
+`nama` varchar(50) NOT NULL,
+`email` varchar(255) NOT NULL,
+`semester` tinyint NOT NULL,
+`tanggal` date NOT NULL,
+`jenis_pesan` varchar(20) NOT NULL,
+`minat` varchar(50) NOT NULL,
+`prodi` varchar(2) NOT NULL,
+`pesan` varchar(300) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
---
--- Indeks untuk tabel yang dibuang
---
-
---
--- Indeks untuk tabel `tbl_kontak_2611500001`
---
-ALTER TABLE `tbl_kontak_2611500001`
-  ADD PRIMARY KEY (`id`);
-
---
--- AUTO_INCREMENT untuk tabel yang dibuang
---
-
---
--- AUTO_INCREMENT untuk tabel `tbl_kontak_2611500001`
---
-ALTER TABLE `tbl_kontak_2611500001`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+INSERT INTO `tbl_kontak_nim` (`id`, `nama`, `email`, `semester`, `tanggal`, `jenis_pesan`, `minat`,
+`prodi`, `pesan`) VALUES
+(1, 'Yohanes Setiawan Japriadi', 'ysetiawanj@atmaluhur.ac.id', 2, '2026-11-15', 'saran', 'HTML, CSS',
+'TI', 'rajin-rajin lah belajar, jangan sampai menyesal kemudian atau ngeribetin dosen'),
+(2, 'Andi', 'andi@example.com', 2, '2026-11-15', 'pertanyaan', 'HTML, CSS', 'TI', 'Saya ingin belajar
+pemrograman web.'),
+(3, 'Citra Kirana', 'citra@cit.com', 2, '2026-11-15', 'saran', 'HTML, CSS', 'TI', 'Hore saya bersinar
+cerah'),
+(4, 'Sujono', 'sujono@atmaluhur.ac.id', 3, '2026-11-24', 'pertanyaan', 'HTML, CSS', 'SI', 'Lanjutkan
+proses yang diperlukan agar semangat');
+ALTER TABLE `tbl_kontak_nim`
+ADD PRIMARY KEY (`id`);
+ALTER TABLE `tbl_kontak_nim`
+MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
