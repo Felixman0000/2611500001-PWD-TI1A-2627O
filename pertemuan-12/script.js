@@ -181,34 +181,20 @@ contactForms.forEach((contactForm) => {
 
 
         // Validasi tanggal.
-        if (tanggal === "") {
+        const [tahun, bulan, hari] = tanggal.split("-").map(Number);
 
-            tampilkanKesalahan(
-                "Tanggal kunjungan harus diisi."
-            );
-
-            tanggalInput.focus();
-            return;
-
-        }
-
-        const tanggalObj = new Date(tanggal + "T00:00:00");
-
+        const tanggalObj = new Date(tahun, bulan - 1, hari);
+        
         if (
-            Number.isNaN(tanggalObj.getTime()) ||
-            tanggalObj.toISOString().slice(0, 10) !== tanggal
+            tanggal === "" ||
+            tanggalObj.getFullYear() !== tahun ||
+            tanggalObj.getMonth() !== bulan - 1 ||
+            tanggalObj.getDate() !== hari
         ) {
-
-            tampilkanKesalahan(
-                "Tanggal kunjungan tidak valid."
-            );
-
+            tampilkanKesalahan("Tanggal kunjungan tidak valid.");
             tanggalInput.focus();
             return;
-
         }
-
-
         // Validasi jenis pesan.
         if (!jenisPesan) {
 
