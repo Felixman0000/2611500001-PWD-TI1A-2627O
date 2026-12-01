@@ -5,6 +5,7 @@ $host = "localhost";
 $user = "root";
 $password = "";
 $database = "db_pwd_nim";
+$port = 3306;
 
 // Mengatur pelaporan error MySQLi.
 mysqli_report(MYSQLI_REPORT_OFF);
@@ -27,4 +28,3 @@ if (!mysqli_set_charset($koneksi, "utf8mb4")) {
     die("Gagal mengatur charset database.");
 }
 
-?>

@@ -230,3 +230,12 @@
   display: none;
   }
   }
+
+/* Keterangan jika foto profil belum disediakan. */
+.photo-placeholder {
+  display: inline-block;
+  padding: 12px 16px;
+  color: #475569;
+  background-color: #f1f5f9;
+  border: 1px dashed #94a3b8;
+}

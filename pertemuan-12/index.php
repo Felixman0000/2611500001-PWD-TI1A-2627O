@@ -5,7 +5,7 @@ require_once("fungsi.php");
 require_once("koneksi.php");
 
 // Mengambil data kontak dari database.
-$sql = "SELECT * FROM tbl_kontak_nim";
+$sql = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan FROM tbl_kontak_nim ORDER BY id ASC";
 $hasil = mysqli_query($koneksi, $sql);
 
 if (!$hasil) {
@@ -71,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $minatValid = array_unique($minatValid);
 
     // Validasi nama.
-    if (strlen($nama) < 3 || strlen($nama) > 50) {
+    if (panjangTeks($nama) < 3 || panjangTeks($nama) > 50) {
         $errors[] = "Nama harus diisi 3 sampai 50 karakter.";
     }
 
@@ -127,7 +127,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // Validasi pesan.
-    if ($pesan === "" || strlen($pesan) > 300) {
+    if ($pesan === "" || panjangTeks($pesan) > 300) {
         $errors[] = "Pesan harus diisi dan maksimal 300 karakter.";
     }
 
@@ -239,7 +239,7 @@ $statusAktif = true;
 $catatanTambahan = null;
 
 const NAMA_MATA_KULIAH = "Pemrograman Web Dasar";
-const PROFIL_GITHUB = "Felixman000";
+const PROFIL_GITHUB = "Felixman0000";
 
 $batasSemester = 8;
 $sisaSemester = $batasSemester - $semester;
@@ -352,10 +352,14 @@ $teknologiWeb = [
             <?= bersihkan($tahunAkademik); ?>.
         </p>
 
-        <img
-            src="img/foto-profil.jpg"
-            alt="Foto profil mahasiswa"
-        >
+        <?php if (is_file(__DIR__ . "/img/foto-profil.jpg")): ?>
+            <img
+                src="img/foto-profil.jpg"
+                alt="Foto profil mahasiswa"
+            >
+        <?php else: ?>
+            <p class="photo-placeholder">Foto profil belum tersedia.</p>
+        <?php endif; ?>
 
     </section>
 
