@@ -20,6 +20,12 @@ SET time_zone = "+00:00";
 --
 -- Basis data: `db_pwd_2611500001`
 --
+-- Membuat dan memilih database agar file dapat diimpor langsung.
+CREATE DATABASE IF NOT EXISTS `db_pwd_2611500001`
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
+USE `db_pwd_2611500001`;
+
 
 -- --------------------------------------------------------
 

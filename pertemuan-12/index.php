@@ -5,11 +5,14 @@ require_once("fungsi.php");
 require_once("koneksi.php");
 
 // Mengambil data kontak dari database.
-$sql = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan FROM tbl_kontak_nim ORDER BY id ASC";
+$sql = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan FROM tbl_kontak_2611500001 ORDER BY id ASC";
 $hasil = mysqli_query($koneksi, $sql);
 
 if (!$hasil) {
-    die("Kueri SELECT gagal dijalankan.");
+    die(
+        "Kueri SELECT gagal dijalankan: " .
+        htmlspecialchars(mysqli_error($koneksi), ENT_QUOTES, "UTF-8")
+    );
 }
 
 $dataKontak = [];
@@ -157,7 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $minat = implode(", ", $minatValid);
 
         // Menyiapkan kueri INSERT.
-        $sqlInsert = "INSERT INTO tbl_kontak_nim
+        $sqlInsert = "INSERT INTO tbl_kontak_2611500001
             (nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 

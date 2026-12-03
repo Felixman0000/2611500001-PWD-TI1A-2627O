@@ -5,13 +5,18 @@ Pertemuan 12 mengembangkan proyek web dengan menambahkan pengolahan formulir, va
 ## Identitas
 - Nama: Felix Sebastian
 - NIM: `2611500001`
-- Basis data: `db_pwd_nim`
-- Tabel: `tbl_kontak_nim`
+- DBMS: MySQL
+- Host: `localhost`
+- Port: `3306`
+- Pengguna bawaan Laragon: `root`
+- Password bawaan: kosong
+- Basis data: `db_pwd_2611500001`
+- Tabel: `tbl_kontak_2611500001`
 
 ## Implementasi
-1. `koneksi.php` mengatur koneksi PHP ke MySQL menggunakan MySQLi.
+1. `koneksi.php` mengatur koneksi PHP ke MySQL menggunakan MySQLi, host, pengguna, password, nama basis data, dan port.
 2. `fungsi.php` menyediakan fungsi `bersihkan()` untuk mengamankan keluaran HTML dan `panjangTeks()` untuk menghitung panjang teks UTF-8.
-3. `index.php` mengambil data dari `tbl_kontak_nim` menggunakan `SELECT` dengan urutan `id ASC`.
+3. `index.php` mengambil data dari `tbl_kontak_2611500001` menggunakan `SELECT` dengan urutan `id ASC`.
 4. Setiap baris hasil query diproses menggunakan `mysqli_fetch_assoc()` dan disimpan ke array `$dataKontak`.
 5. Formulir menerima nama, email, semester, tanggal kunjungan, jenis pesan, topik yang diminati, program studi, dan pesan.
 6. PHP memvalidasi nama (3–50 karakter), email, semester (1–14), tanggal, jenis pesan, topik, program studi, dan pesan (maksimal 300 karakter).
@@ -22,32 +27,36 @@ Pertemuan 12 mengembangkan proyek web dengan menambahkan pengolahan formulir, va
 11. Keluaran data kontak diamankan menggunakan `bersihkan()` sebelum ditampilkan ke halaman.
 12. `script.js` mengatur navigasi responsif dan validasi formulir di sisi browser.
 
-## Menjalankan
-1. Ekstrak folder proyek ke direktori web server Laragon/XAMPP.
-2. Jalankan Apache dan MySQL.
-3. Impor `db_pwd_2611500001.sql` melalui phpMyAdmin. File SQL membuat basis data `db_pwd_nim`, tabel `tbl_kontak_nim`, dan empat data contoh.
-4. Periksa konfigurasi pada `koneksi.php`. Pengaturan bawaan menggunakan host `localhost`, pengguna `root`, dan password kosong. Sesuaikan jika konfigurasi MySQL berbeda.
-5. Buka proyek melalui alamat lokal, misalnya `http://localhost/pertemuan-12/index.php`.
+## Menjalankan di Laragon
+1. Ekstrak ZIP proyek ke direktori web server, misalnya `C:\laragon\www\PWD\...\pertemuan-12`.
+2. Jalankan Apache dan MySQL dari Laragon.
+3. Pastikan MySQL berjalan pada port `3306`. Konfigurasi bawaan `koneksi.php` memakai host `localhost`, pengguna `root`, password kosong, dan port `3306`.
+4. Buka phpMyAdmin melalui `http://localhost/phpmyadmin`.
+5. Pilih menu **Import**, lalu pilih file `db_pwd_2611500001.sql` dari folder proyek.
+6. Jalankan import. File SQL akan membuat database `db_pwd_2611500001` jika belum ada, memilih database tersebut, membuat tabel `tbl_kontak_2611500001`, dan memasukkan dua data contoh.
+7. Pastikan database dan tabel tersebut muncul di phpMyAdmin.
+8. Buka proyek melalui alamat lokal, misalnya `http://localhost/PWD/2627/0/tila/2611500001-PWD-TIIA-26270/pertemuan-12/index.php`.
+
+**Penting:**
+- File SQL disiapkan untuk MySQL 8.x. Dump sumber menyatakan dibuat dari MySQL 8.4.3 dan memakai collation `utf8mb4_0900_ai_ci`, yang didukung MySQL 8.
+- Jangan mengimpor file SQL berulang kali ke database yang sama jika tabel sudah terbentuk, karena perintah `CREATE TABLE` dan data contoh dapat berbenturan dengan tabel/data yang sudah ada.
+- Jika MySQL Laragon memakai port atau kredensial berbeda, sesuaikan variabel `$host`, `$user`, `$password`, dan `$port` di `koneksi.php`.
+- Nama database dan tabel harus sama persis dengan konfigurasi di `koneksi.php`, query di `index.php`, serta struktur pada file SQL.
 
 ## Pengujian
 
-### Hasil pengujian yang telah dilakukan
-- **Lulus** — Pemeriksaan sintaks `index.php`, `fungsi.php`, dan `koneksi.php` menggunakan `php -l`; ketiganya tidak menemukan kesalahan sintaks.
-- **Lulus** — Pemeriksaan sintaks `script.js` menggunakan `node --check`.
-- **Lulus** — Empat pengujian fungsi PHP: `bersihkan()` untuk teks HTML dan nilai `null`, `panjangTeks()` untuk teks, serta `tebal()` untuk keluaran yang telah diamankan.
-- **Lulus** — Pemeriksaan struktur kode memastikan query `SELECT` menggunakan kolom kontak yang diperlukan dan mengurutkan data berdasarkan `id ASC`.
-- **Lulus** — Pemeriksaan struktur kode memastikan proses `INSERT` menggunakan prepared statement dan parameter binding.
-- **Lulus** — Pemeriksaan keberadaan aturan validasi sisi server, penggunaan `bersihkan()` pada data yang ditampilkan, serta pencegahan submit formulir sebelum validasi JavaScript selesai.
-- **Lulus** — Pemeriksaan file SQL memastikan basis data dan tabel yang dikonfigurasi dibuat, serta empat data contoh disediakan.
-- **Lulus** — Pemeriksaan referensi `style.css`, `script.js`, dan mekanisme cadangan jika foto profil belum tersedia.
+### Pemeriksaan statis pada paket revisi
+- Sintaks PHP pada `index.php`, `koneksi.php`, dan `fungsi.php` diperiksa menggunakan `php -l`.
+- Sintaks JavaScript pada `script.js` diperiksa menggunakan `node --check`.
+- Nama database dan tabel pada koneksi, query PHP, SQL, dan dokumentasi diperiksa konsistensinya.
+- Kesesuaian jumlah kolom INSERT dengan parameter prepared statement diperiksa.
 
-### Pengujian lanjutan di Laragon/XAMPP
-Pengujian langsung melalui browser dan MySQL belum dapat dilakukan di lingkungan pemeriksaan ini karena ekstensi PHP MySQLi dan server MySQL tidak tersedia. Lanjutkan pengujian berikut di komputer lokal:
+### Pengujian yang perlu dilakukan di komputer lokal
 1. Pastikan halaman dapat dibuka setelah Apache dan MySQL dijalankan serta file SQL diimpor.
-2. Pastikan empat data contoh tampil pada bagian **Data Kontak dari Basis Data**.
+2. Pastikan dua data contoh tampil pada bagian **Data Kontak dari Basis Data**.
 3. Kirim formulir dengan data valid, lalu pastikan data baru tersimpan dan muncul pada daftar setelah halaman dimuat ulang.
 4. Coba kirim formulir dengan data tidak valid atau belum lengkap, lalu pastikan pesan validasi ditampilkan dan data tidak disimpan.
-5. Kosongkan tabel untuk memastikan pesan `Belum ada data kontak yang tersimpan.` ditampilkan.
+5. Jika ingin menguji kondisi tabel kosong, buat cadangan data terlebih dahulu sebelum mengosongkan tabel.
 6. Jika ingin menampilkan foto profil, letakkan berkas bernama `foto-profil.jpg` di dalam folder `img`.
 
 Validasi JavaScript membantu pengguna saat mengisi formulir, sedangkan validasi PHP tetap menjadi pemeriksaan utama sebelum data disimpan.
