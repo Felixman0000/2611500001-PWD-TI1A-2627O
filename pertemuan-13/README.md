@@ -15,7 +15,7 @@ Pertemuan 13 melanjutkan P12 dengan menambahkan alur pemilihan satu data kontak 
 2. Halaman memvalidasi `id` sebagai bilangan bulat positif. ID yang tidak valid dan data yang tidak ditemukan menampilkan pesan yang sesuai.
 3. Untuk ID valid, halaman mengambil satu baris menggunakan prepared statement `SELECT ... WHERE id = ?`.
 4. Nilai baris terpilih mengisi kembali nama, email, semester, tanggal, jenis pesan, topik minat, program studi, dan pesan. Nilai yang ditampilkan pada HTML di-escape dengan `bersihkan()`.
-5. Tombol simpan pada mode edit dinonaktifkan. Jika permintaan edit dikirim, data tidak dimasukkan sebagai kontak baru; penyimpanan perubahan menunggu materi P14.
+5. Mode edit tidak menampilkan tombol simpan. Jika permintaan edit tetap terkirim, data tidak dimasukkan sebagai kontak baru; penyimpanan perubahan menunggu materi P14.
 
 ## Menjalankan
 
@@ -97,6 +97,6 @@ Alur kueri menggunakan `mysqli_prepare()`, `mysqli_stmt_bind_param()` dengan tip
 - Uji ID berikut pada URL halaman:
   - `?id=abc`, `?id=0`, atau `?id[]=1`: tampilkan pesan `ID data tidak valid.`.
   - ID positif yang tidak ada, misalnya `?id=999999`: tampilkan `Data dengan ID tersebut tidak ditemukan.`.
-- Pada mode edit, pastikan tombol **Simpan perubahan (materi P14)** dinonaktifkan dan data tetap tidak berubah. Jumlah baris pada tabel juga tidak boleh bertambah setelah permintaan formulir edit.
+- Pada mode edit, pastikan tombol simpan tidak ditampilkan dan data tetap tidak berubah. Jumlah baris pada tabel juga tidak boleh bertambah setelah permintaan formulir edit.
 - Kirim formulir kontak dalam mode biasa. Pastikan validasi, pesan hasil, penyimpanan kontak baru, dan daftar kontak P12 tetap berjalan.
 - Pastikan data yang berisi karakter HTML ditampilkan sebagai teks dan tidak dieksekusi sebagai markup.

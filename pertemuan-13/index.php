@@ -474,7 +474,6 @@ switch ($programStudi) {
 				</div>
 
 				<?php if ($isEditMode): ?>
-					<button type="submit" disabled>Simpan perubahan (materi P14)</button>
 					<a href="index.php#contact">Batal edit</a>
 				<?php else: ?>
 					<button type="submit">Kirim</button>
