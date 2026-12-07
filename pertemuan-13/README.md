@@ -43,7 +43,7 @@ Contoh URL yang diperiksa:
 
 **Status pengujian:** Berhasil.
 
-### E.4 Pengujian Penerimaan dan Validasi Primary Key melalui GET
+### Pengujian Penerimaan dan Validasi Primary Key melalui GET
 
 | Parameter ID | Kondisi yang diuji | Hasil aktual |
 | --- | --- | --- |
@@ -63,13 +63,40 @@ URL yang diuji:
 
 **Status pengujian:** Berhasil.
 
+### Pengujian Pengambilan Record dengan MySQLi Prepared Statement
+
+Kueri yang digunakan pada tabel proyek:
+
+```sql
+SELECT * FROM tbl_kontak_2611500001 WHERE id = ?
+```
+
+Alur kueri menggunakan `mysqli_prepare()`, `mysqli_stmt_bind_param()` dengan tipe `i`, `mysqli_stmt_execute()`, `mysqli_stmt_get_result()`, dan `mysqli_fetch_assoc()`. Hasil dilepas dengan `mysqli_free_result()` dan statement ditutup dengan `mysqli_stmt_close()`. Lingkungan PHP harus menyediakan MySQLi dengan dukungan `mysqli_stmt_get_result()`.
+
+| Kondisi | Pesan aplikasi |
+| --- | --- |
+| Persiapan statement gagal | `Kueri pengambilan data gagal disiapkan.` |
+| Pengikatan atau eksekusi gagal | `Kueri pengambilan data gagal dijalankan.` |
+| Hasil kueri gagal dibaca | `Hasil pengambilan data gagal dibaca.` |
+| Record tidak ditemukan | `Data dengan ID tersebut tidak ditemukan.` |
+| Record ditemukan | `Data berhasil ditemukan.` |
+
+| ID yang diuji | Kondisi record | Hasil aktual | Hasil |
+| --- | --- | --- | --- |
+| `4` | Tersedia | `Data berhasil ditemukan.` | Sesuai |
+| `999999` | Tidak tersedia | `Data dengan ID tersebut tidak ditemukan.` | Sesuai |
+
+**Catatan hasil:** ID valid mengambil record menggunakan parameter prepared statement. ID positif yang tidak ada ditangani sebagai record tidak ditemukan. Kedua pesan tampil sesudah formulir. Tidak ada kendala.
+
+**Status pengujian:** Berhasil.
+
 ### Checklist alur
 
 - Muat halaman dan pastikan setiap kartu dan baris tabel data kontak memiliki tautan **Edit**. Tautan harus mengarah ke `index.php?id=<id>#contact`.
 - Pilih sebuah data. Pastikan setiap field formulir terisi dari baris dengan ID tersebut, termasuk radio, checkbox, select, dan textarea.
 - Uji ID berikut pada URL halaman:
   - `?id=abc`, `?id=0`, atau `?id[]=1`: tampilkan pesan `ID data tidak valid.`.
-  - ID positif yang tidak ada, misalnya `?id=999999`: tampilkan pesan bahwa data tidak ditemukan.
+  - ID positif yang tidak ada, misalnya `?id=999999`: tampilkan `Data dengan ID tersebut tidak ditemukan.`.
 - Pada mode edit, pastikan tombol **Simpan perubahan (materi P14)** dinonaktifkan dan data tetap tidak berubah. Jumlah baris pada tabel juga tidak boleh bertambah setelah permintaan formulir edit.
 - Kirim formulir kontak dalam mode biasa. Pastikan validasi, pesan hasil, penyimpanan kontak baru, dan daftar kontak P12 tetap berjalan.
 - Pastikan data yang berisi karakter HTML ditampilkan sebagai teks dan tidak dieksekusi sebagai markup.

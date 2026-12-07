@@ -34,61 +34,36 @@ if ($isEditMode) {
 	if ($idValid === false) {
 		$pesanEdit = "ID data tidak valid.";
 	} else {
-		$sqlEdit = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan
-		            FROM tbl_kontak_2611500001
-		            WHERE id = ?
-		            LIMIT 1";
+		$sqlEdit = "SELECT * FROM tbl_kontak_2611500001 WHERE id = ?";
 		$stmtEdit = mysqli_prepare($koneksi, $sqlEdit);
 
 		if (!$stmtEdit) {
-			$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
+			$pesanEdit = "Kueri pengambilan data gagal disiapkan.";
 			error_log("Gagal menyiapkan kueri data edit: " . mysqli_error($koneksi));
 		} else {
 			$idValid = (int) $idValid;
-			if (!mysqli_stmt_bind_param($stmtEdit, "i", $idValid) || !mysqli_stmt_execute($stmtEdit)) {
-				$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
+			if (!mysqli_stmt_bind_param($stmtEdit, "i", $idValid)) {
+				$pesanEdit = "Kueri pengambilan data gagal dijalankan.";
+				error_log("Gagal mengikat parameter kueri data edit: " . mysqli_stmt_error($stmtEdit));
+			} elseif (!mysqli_stmt_execute($stmtEdit)) {
+				$pesanEdit = "Kueri pengambilan data gagal dijalankan.";
 				error_log("Gagal menjalankan kueri data edit: " . mysqli_stmt_error($stmtEdit));
-			} elseif (!mysqli_stmt_bind_result(
-				$stmtEdit,
-				$loadedId,
-				$loadedNama,
-				$loadedEmail,
-				$loadedSemester,
-				$loadedTanggal,
-				$loadedJenisPesan,
-				$loadedMinat,
-				$loadedProdi,
-				$loadedPesan
-			)) {
-				$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
-				error_log("Gagal membaca hasil kueri data edit: " . mysqli_stmt_error($stmtEdit));
 			} else {
-				$fetchStatus = mysqli_stmt_fetch($stmtEdit);
-				if ($fetchStatus === true) {
-					$minatEdit = [];
-					foreach (explode(",", (string) $loadedMinat) as $topikEdit) {
-						$topikEdit = trim($topikEdit);
-						if (in_array($topikEdit, ["HTML", "CSS"], true)) {
-							$minatEdit[] = $topikEdit;
-						}
-					}
-
-					$dataEdit = [
-						"id" => $loadedId,
-						"nama" => $loadedNama,
-						"email" => $loadedEmail,
-						"semester" => $loadedSemester,
-						"tanggal" => $loadedTanggal,
-						"jenis_pesan" => $loadedJenisPesan,
-						"minat" => $minatEdit,
-						"prodi" => $loadedProdi,
-						"pesan" => $loadedPesan,
-					];
-				} elseif ($fetchStatus === null) {
-					$pesanEdit = "Data kontak dengan ID tersebut tidak ditemukan.";
+				$hasilEdit = mysqli_stmt_get_result($stmtEdit);
+				if ($hasilEdit === false) {
+					$pesanEdit = "Hasil pengambilan data gagal dibaca.";
+					error_log("Gagal membaca hasil kueri data edit: " . mysqli_stmt_error($stmtEdit));
 				} else {
-					$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
-					error_log("Gagal mengambil data edit: " . mysqli_stmt_error($stmtEdit));
+					$dataEdit = mysqli_fetch_assoc($hasilEdit);
+					if ($dataEdit === false) {
+						$pesanEdit = "Hasil pengambilan data gagal dibaca.";
+						error_log("Gagal mengambil record data edit: " . mysqli_error($koneksi));
+					} elseif ($dataEdit === null) {
+						$pesanEdit = "Data dengan ID tersebut tidak ditemukan.";
+					} else {
+						$pesanEdit = "Data berhasil ditemukan.";
+					}
+					mysqli_free_result($hasilEdit);
 				}
 			}
 			mysqli_stmt_close($stmtEdit);
@@ -224,6 +199,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 $contactFormData = $isEditMode
 	? ($dataEdit ?? [])
 	: ($_SESSION["contact_form_old"] ?? []);
+if ($isEditMode && $dataEdit !== null) {
+	$contactFormData["minat"] = [];
+	foreach (explode(",", (string) $dataEdit["minat"]) as $topikEdit) {
+		$topikEdit = trim($topikEdit);
+		if (in_array($topikEdit, ["HTML", "CSS"], true)) {
+			$contactFormData["minat"][] = $topikEdit;
+		}
+	}
+}
 $contactErrors = $_SESSION["contact_form_errors"] ?? [];
 $contactFormStatus = $_SESSION["contact_form_status"] ?? "";
 unset(
