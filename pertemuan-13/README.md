@@ -90,6 +90,78 @@ Alur kueri menggunakan `mysqli_prepare()`, `mysqli_stmt_bind_param()` dengan tip
 
 **Status pengujian:** Berhasil.
 
+### G.1 Penentuan Sumber Nilai Formulir
+
+| Variabel | Fungsi |
+| --- | --- |
+| `$modeEdit` | Menentukan apakah URL memuat parameter `id` |
+| `$recordDitemukan` | Menentukan apakah record berhasil diperoleh melalui prepared SELECT |
+| `$nilaiForm` | Menggunakan `$dataEdit` pada mode edit dan `$oldInput` pada mode tambah |
+| `$oldInput` | Mempertahankan masukan sebelumnya pada formulir tambah |
+
+**Hasil pemeriksaan kode:** `$oldInput` diambil dari `$_SESSION["contact_form_old"] ?? []`; deklarasi `$modeEdit`, `$recordDitemukan`, dan `$nilaiForm` terletak setelah pengambilan data session dan pembersihan nilai sementara.
+
+**Status pemeriksaan:** Sesuai.
+
+### G.2 Pengolahan Data Minat untuk Checkbox
+
+```php
+$minatForm = $recordDitemukan
+	? array_map("trim", explode(",", $dataEdit["minat"]))
+	: ($oldInput["minat"] ?? []);
+```
+
+Data teks seperti `HTML, CSS` dipisah dengan `explode()` menjadi dua nilai, lalu spasi dibuang dengan `array_map("trim", ...)`. Pada mode tambah, sumbernya adalah `$oldInput["minat"]`.
+
+**Status pemeriksaan:** Sesuai.
+
+### G.3 Penerapan Nilai Awal pada Input dan Textarea
+
+| Elemen | Sumber nilai | Pengamanan |
+| --- | --- | --- |
+| Nama | `$nilaiForm["nama"]` | `bersihkan()` |
+| Email | `$nilaiForm["email"]` | `bersihkan()` |
+| Semester | `$nilaiForm["semester"]` | `bersihkan()` |
+| Tanggal | `$nilaiForm["tanggal"]` | `bersihkan()` |
+| Pesan | `$nilaiForm["pesan"]` | `bersihkan()` |
+
+**Hasil pemeriksaan kode:** Kelima elemen menggunakan `$nilaiForm` dan nilai keluaran dilewatkan `bersihkan()`; textarea menempatkan nilai di antara tag pembuka dan penutup.
+
+**Status pemeriksaan:** Sesuai.
+
+### G.4 Pengujian Prefill Radio, Checkbox, dan Select
+
+Record yang diuji adalah ID `4`:
+
+- Jenis pesan: `pertanyaan`
+- Minat: `HTML`
+- Program studi: `SI`
+
+| Elemen | Hasil tampilan |
+| --- | --- |
+| Radio pertanyaan | Sesuai, terpilih |
+| Radio saran | Sesuai, tidak terpilih |
+| Checkbox HTML | Sesuai, terpilih |
+| Checkbox CSS | Sesuai, tidak terpilih |
+| Select program studi | Sesuai, Sistem Informasi terpilih |
+
+**Status pengujian:** Berhasil.
+
+### G.5 Pengujian Mode Formulir Tambah dan Edit
+
+| Kondisi | Hasil aktual |
+| --- | --- |
+| Mode tambah | Class `form-tambah`, atribut `data-validation="contact"` tersedia, tombol Kirim dan Batal ditampilkan |
+| Validasi JavaScript tambah | Berfungsi; kiriman kosong menampilkan `Nama lengkap harus diisi 3 sampai 50 karakter.` |
+| Mode edit ID `4` | Class `form-edit`, semua nilai awal terisi, data ditemukan |
+| Mode edit | Tombol Kirim dan Batal tidak ditampilkan |
+| Pesan P14 | Ditampilkan: penyimpanan perubahan akan diterapkan pada P14 |
+| Pengiriman formulir edit | `onsubmit="return false;"` mencegah pengiriman; pengujian tidak mengubah data |
+
+**Batas implementasi P13:** Formulir edit hanya menampilkan data awal dan belum memiliki operasi `UPDATE`.
+
+**Status pengujian:** Berhasil.
+
 ### Checklist alur
 
 - Muat halaman dan pastikan setiap kartu dan baris tabel data kontak memiliki tautan **Edit**. Tautan harus mengarah ke `index.php?id=<id>#contact`.

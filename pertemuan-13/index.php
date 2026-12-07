@@ -196,18 +196,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	exit;
 }
 
-$contactFormData = $isEditMode
-	? ($dataEdit ?? [])
-	: ($_SESSION["contact_form_old"] ?? []);
-if ($isEditMode && $dataEdit !== null) {
-	$contactFormData["minat"] = [];
-	foreach (explode(",", (string) $dataEdit["minat"]) as $topikEdit) {
-		$topikEdit = trim($topikEdit);
-		if (in_array($topikEdit, ["HTML", "CSS"], true)) {
-			$contactFormData["minat"][] = $topikEdit;
-		}
-	}
-}
+$oldInput = $_SESSION["contact_form_old"] ?? [];
 $contactErrors = $_SESSION["contact_form_errors"] ?? [];
 $contactFormStatus = $_SESSION["contact_form_status"] ?? "";
 unset(
@@ -215,6 +204,17 @@ unset(
 	$_SESSION["contact_form_errors"],
 	$_SESSION["contact_form_status"]
 );
+
+// P13: Menentukan mode formulir dan status record.
+$modeEdit = isset($_GET["id"]);
+$recordDitemukan = ($dataEdit !== null);
+// Menentukan sumber nilai awal formulir.
+$nilaiForm = $recordDitemukan ? $dataEdit : $oldInput;
+
+// Mengubah data minat dari database menjadi larik.
+$minatForm = $recordDitemukan
+	? array_map("trim", explode(",", $dataEdit["minat"]))
+	: ($oldInput["minat"] ?? []);
 $contactData = $_SESSION["form_data"] ?? [];
 $contactLabels = [
 	"nama" => "Nama Lengkap",
@@ -379,10 +379,11 @@ switch ($programStudi) {
 				<a target="_blank" href="https://github.com/<?= PROFIL_GITHUB ?>">profil GitHub saya</a>.
 			</p>
 
-			<form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php<?= $dataEdit !== null ? "?id=" . (int) $dataEdit["id"] : "" ?>" method="post" novalidate>
-				<?php if ($isEditMode): ?>
-					<input type="hidden" name="form_mode" value="edit" />
-					<input type="hidden" name="contact_id" value="<?= bersihkan((string) ($dataEdit["id"] ?? (is_string($_GET["id"] ?? null) ? $_GET["id"] : ""))) ?>" />
+			<form id="contactForm" class="js-contact-form <?= $modeEdit ? 'form-edit' : 'form-tambah' ?>"
+				<?= !$modeEdit ? 'data-validation="contact"' : '' ?>
+				action="index.php" method="post" novalidate
+				<?= $modeEdit ? 'onsubmit="return false;"' : '' ?>>
+				<?php if ($modeEdit): ?>
 					<?php if ($dataEdit !== null): ?>
 						<p role="status">Data kontak ID <?= bersihkan((string) $dataEdit["id"]) ?> dimuat ke formulir. P13 belum menyimpan perubahan.</p>
 					<?php endif; ?>
@@ -409,45 +410,45 @@ switch ($programStudi) {
 						placeholder="Masukkan nama lengkap"
 						minlength="3"
 						maxlength="50"
-						value="<?= bersihkan($contactFormData["nama"] ?? "") ?>"
+						value="<?= bersihkan($nilaiForm["nama"] ?? "") ?>"
 						required />
 				</div>
 
 				<div class="form-group">
 					<label for="email">Email</label><br />
 
-					<input class="input-form" type="email" id="email" name="email" placeholder="nama@email.com" value="<?= bersihkan($contactFormData["email"] ?? "") ?>" required />
+					<input class="input-form" type="email" id="email" name="email" placeholder="nama@email.com" value="<?= bersihkan($nilaiForm["email"] ?? "") ?>" required />
 				</div>
 
 				<div class="form-group">
 					<label for="semester">Semester</label><br />
 
-					<input class="input-form" type="number" id="semester" name="semester" min="1" max="14" value="<?= bersihkan($contactFormData["semester"] ?? "") ?>" required />
+					<input class="input-form" type="number" id="semester" name="semester" min="1" max="14" value="<?= bersihkan($nilaiForm["semester"] ?? "") ?>" required />
 				</div>
 
 				<div class="form-group">
 					<label for="tanggal">Tanggal Kunjungan</label><br />
 
-					<input class="input-form" type="date" id="tanggal" name="tanggal" value="<?= bersihkan($contactFormData["tanggal"] ?? "") ?>" required />
+					<input class="input-form" type="date" id="tanggal" name="tanggal" value="<?= bersihkan($nilaiForm["tanggal"] ?? "") ?>" required />
 				</div>
 
 				<div class="form-group">
 					<p>Jenis Pesan</p>
 
-					<input type="radio" id="pertanyaan" name="jenis_pesan" value="pertanyaan" <?= ($contactFormData["jenis_pesan"] ?? "") === "pertanyaan" ? "checked" : "" ?> required />
+					<input type="radio" id="pertanyaan" name="jenis_pesan" value="pertanyaan" <?= ($nilaiForm["jenis_pesan"] ?? "") === "pertanyaan" ? "checked" : "" ?> required />
 					<label for="pertanyaan">Pertanyaan</label>
 
-					<input type="radio" id="saran" name="jenis_pesan" value="saran" <?= ($contactFormData["jenis_pesan"] ?? "") === "saran" ? "checked" : "" ?> />
+					<input type="radio" id="saran" name="jenis_pesan" value="saran" <?= ($nilaiForm["jenis_pesan"] ?? "") === "saran" ? "checked" : "" ?> />
 					<label for="saran">Saran</label>
 				</div>
 
 				<div class="form-group">
 					<p>Topik yang Diminati</p>
 
-					<input type="checkbox" id="minat-html" name="minat[]" value="HTML" <?= in_array("HTML", $contactFormData["minat"] ?? [], true) ? "checked" : "" ?> />
+					<input type="checkbox" id="minat-html" name="minat[]" value="HTML" <?= in_array("HTML", $minatForm, true) ? "checked" : "" ?> />
 					<label for="minat-html">HTML</label>
 
-					<input type="checkbox" id="minat-css" name="minat[]" value="CSS" <?= in_array("CSS", $contactFormData["minat"] ?? [], true) ? "checked" : "" ?> />
+					<input type="checkbox" id="minat-css" name="minat[]" value="CSS" <?= in_array("CSS", $minatForm, true) ? "checked" : "" ?> />
 					<label for="minat-css">CSS</label>
 				</div>
 
@@ -456,8 +457,8 @@ switch ($programStudi) {
 
 					<select class="input-form" id="prodi" name="prodi" required>
 						<option value="">-- Pilih Program Studi --</option>
-						<option value="SI" <?= ($contactFormData["prodi"] ?? "") === "SI" ? "selected" : "" ?>>Sistem Informasi</option>
-						<option value="TI" <?= ($contactFormData["prodi"] ?? "") === "TI" ? "selected" : "" ?>>Teknik Informatika</option>
+						<option value="SI" <?= ($nilaiForm["prodi"] ?? "") === "SI" ? "selected" : "" ?>>Sistem Informasi</option>
+						<option value="TI" <?= ($nilaiForm["prodi"] ?? "") === "TI" ? "selected" : "" ?>>Teknik Informatika</option>
 					</select>
 				</div>
 
@@ -470,11 +471,14 @@ switch ($programStudi) {
 						name="pesan"
 						maxlength="300"
 						placeholder="Tulis pesan Anda"
-						required><?= bersihkan($contactFormData["pesan"] ?? "") ?></textarea>
+						required><?= bersihkan($nilaiForm["pesan"] ?? "") ?></textarea>
 				</div>
 
-				<?php if ($isEditMode): ?>
-					<a href="index.php#contact">Batal edit</a>
+				<?php if ($modeEdit): ?>
+					<p>
+						Formulir edit sedang dalam tahap penyajian data.<br />
+						Penyimpanan perubahan akan diterapkan pada P14.
+					</p>
 				<?php else: ?>
 					<button type="submit">Kirim</button>
 					<button type="reset">Batal</button>
