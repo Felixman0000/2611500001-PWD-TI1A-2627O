@@ -195,6 +195,17 @@ section {
   cursor: pointer;
 }
 
+#contact .form-edit {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #003366;
+  padding: 16px;
+}
+
+#contact .form-edit .input-form {
+  background-color: #eef2f7;
+}
+
 /* Footer */
 footer {
   background-color: #003366;
@@ -245,6 +256,17 @@ footer p {
   line-height: 1.5;
 }
 
+.contact-card a {
+  color: #003366;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.contact-card a:hover,
+.contact-card a:focus {
+  text-decoration: underline;
+}
+
 .submission-result {
   margin-top: 20px;
   padding: 14px;
@@ -283,5 +305,15 @@ footer p {
 
   .contact-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .contact-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #contact .form-edit {
+    max-width: 760px;
   }
 }

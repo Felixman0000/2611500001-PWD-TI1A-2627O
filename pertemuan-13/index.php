@@ -215,6 +215,7 @@ $nilaiForm = $recordDitemukan ? $dataEdit : $oldInput;
 $minatForm = $recordDitemukan
 	? array_map("trim", explode(",", $dataEdit["minat"]))
 	: ($oldInput["minat"] ?? []);
+$formDapatDitampilkan = (!$modeEdit || $recordDitemukan);
 $contactData = $_SESSION["form_data"] ?? [];
 $contactLabels = [
 	"nama" => "Nama Lengkap",
@@ -379,6 +380,9 @@ switch ($programStudi) {
 				<a target="_blank" href="https://github.com/<?= PROFIL_GITHUB ?>">profil GitHub saya</a>.
 			</p>
 
+			<?php if (!$formDapatDitampilkan): ?>
+				<p class="form-feedback-error" role="alert"><?= bersihkan($pesanEdit); ?></p>
+			<?php else: ?>
 			<form id="contactForm" class="js-contact-form <?= $modeEdit ? 'form-edit' : 'form-tambah' ?>"
 				<?= !$modeEdit ? 'data-validation="contact"' : '' ?>
 				action="index.php" method="post" novalidate
@@ -485,9 +489,6 @@ switch ($programStudi) {
 				<?php endif; ?>
 				<p class="form-feedback" data-form-feedback aria-live="polite"></p>
 			</form>
-
-			<?php if (isset($_GET["id"])): ?>
-				<p><?= bersihkan($pesanEdit); ?></p>
 			<?php endif; ?>
 
 			<?php if ($contactData !== []): ?>
