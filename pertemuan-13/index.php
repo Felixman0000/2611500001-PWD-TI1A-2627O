@@ -9,9 +9,9 @@ $pesanDatabase = "";
 $sqlKontak = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan
               FROM tbl_kontak_2611500001
               ORDER BY id ASC";
-$isEditMode = array_key_exists("id", $_GET);
-$editContact = null;
-$editError = "";
+$isEditMode = isset($_GET["id"]);
+$pesanEdit = "";
+$dataEdit = null;
 
 if ($hasilKontak = mysqli_query($koneksi, $sqlKontak)) {
 	while ($barisKontak = mysqli_fetch_assoc($hasilKontak)) {
@@ -24,12 +24,15 @@ if ($hasilKontak = mysqli_query($koneksi, $sqlKontak)) {
 
 // P13: Memilih satu data kontak berdasarkan ID untuk mengisi formulir edit.
 if ($isEditMode) {
-	$editId = is_string($_GET["id"])
-		? filter_var($_GET["id"], FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]])
-		: false;
+	$idInput = is_string($_GET["id"]) ? trim($_GET["id"]) : "";
+	$idValid = filter_var(
+		$idInput,
+		FILTER_VALIDATE_INT,
+		["options" => ["min_range" => 1]]
+	);
 
-	if ($editId === false) {
-		$editError = "ID data kontak tidak valid.";
+	if ($idValid === false) {
+		$pesanEdit = "ID data tidak valid.";
 	} else {
 		$sqlEdit = "SELECT id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan
 		            FROM tbl_kontak_2611500001
@@ -38,12 +41,12 @@ if ($isEditMode) {
 		$stmtEdit = mysqli_prepare($koneksi, $sqlEdit);
 
 		if (!$stmtEdit) {
-			$editError = "Data kontak tidak dapat dimuat untuk diedit.";
+			$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
 			error_log("Gagal menyiapkan kueri data edit: " . mysqli_error($koneksi));
 		} else {
-			$editId = (int) $editId;
-			if (!mysqli_stmt_bind_param($stmtEdit, "i", $editId) || !mysqli_stmt_execute($stmtEdit)) {
-				$editError = "Data kontak tidak dapat dimuat untuk diedit.";
+			$idValid = (int) $idValid;
+			if (!mysqli_stmt_bind_param($stmtEdit, "i", $idValid) || !mysqli_stmt_execute($stmtEdit)) {
+				$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
 				error_log("Gagal menjalankan kueri data edit: " . mysqli_stmt_error($stmtEdit));
 			} elseif (!mysqli_stmt_bind_result(
 				$stmtEdit,
@@ -57,7 +60,7 @@ if ($isEditMode) {
 				$loadedProdi,
 				$loadedPesan
 			)) {
-				$editError = "Data kontak tidak dapat dimuat untuk diedit.";
+				$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
 				error_log("Gagal membaca hasil kueri data edit: " . mysqli_stmt_error($stmtEdit));
 			} else {
 				$fetchStatus = mysqli_stmt_fetch($stmtEdit);
@@ -70,7 +73,7 @@ if ($isEditMode) {
 						}
 					}
 
-					$editContact = [
+					$dataEdit = [
 						"id" => $loadedId,
 						"nama" => $loadedNama,
 						"email" => $loadedEmail,
@@ -82,9 +85,9 @@ if ($isEditMode) {
 						"pesan" => $loadedPesan,
 					];
 				} elseif ($fetchStatus === null) {
-					$editError = "Data kontak dengan ID tersebut tidak ditemukan.";
+					$pesanEdit = "Data kontak dengan ID tersebut tidak ditemukan.";
 				} else {
-					$editError = "Data kontak tidak dapat dimuat untuk diedit.";
+					$pesanEdit = "Data kontak tidak dapat dimuat untuk diedit.";
 					error_log("Gagal mengambil data edit: " . mysqli_stmt_error($stmtEdit));
 				}
 			}
@@ -219,7 +222,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $contactFormData = $isEditMode
-	? ($editContact ?? [])
+	? ($dataEdit ?? [])
 	: ($_SESSION["contact_form_old"] ?? []);
 $contactErrors = $_SESSION["contact_form_errors"] ?? [];
 $contactFormStatus = $_SESSION["contact_form_status"] ?? "";
@@ -392,14 +395,12 @@ switch ($programStudi) {
 				<a target="_blank" href="https://github.com/<?= PROFIL_GITHUB ?>">profil GitHub saya</a>.
 			</p>
 
-			<form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php<?= $editContact !== null ? "?id=" . (int) $editContact["id"] : "" ?>" method="post" novalidate>
+			<form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php<?= $dataEdit !== null ? "?id=" . (int) $dataEdit["id"] : "" ?>" method="post" novalidate>
 				<?php if ($isEditMode): ?>
 					<input type="hidden" name="form_mode" value="edit" />
-					<input type="hidden" name="contact_id" value="<?= bersihkan((string) ($editContact["id"] ?? (is_string($_GET["id"] ?? null) ? $_GET["id"] : ""))) ?>" />
-					<?php if ($editContact !== null): ?>
-						<p role="status">Data kontak ID <?= bersihkan((string) $editContact["id"]) ?> dimuat ke formulir. P13 belum menyimpan perubahan.</p>
-					<?php else: ?>
-						<p class="form-feedback-error" role="alert"><?= bersihkan($editError) ?></p>
+					<input type="hidden" name="contact_id" value="<?= bersihkan((string) ($dataEdit["id"] ?? (is_string($_GET["id"] ?? null) ? $_GET["id"] : ""))) ?>" />
+					<?php if ($dataEdit !== null): ?>
+						<p role="status">Data kontak ID <?= bersihkan((string) $dataEdit["id"]) ?> dimuat ke formulir. P13 belum menyimpan perubahan.</p>
 					<?php endif; ?>
 				<?php endif; ?>
 				<?php if ($contactFormStatus !== ""): ?>
@@ -497,6 +498,10 @@ switch ($programStudi) {
 				<?php endif; ?>
 				<p class="form-feedback" data-form-feedback aria-live="polite"></p>
 			</form>
+
+			<?php if (isset($_GET["id"])): ?>
+				<p><?= bersihkan($pesanEdit); ?></p>
+			<?php endif; ?>
 
 			<?php if ($contactData !== []): ?>
 				<article id="hasilKontak" class="submission-result" aria-live="polite">

@@ -27,7 +27,7 @@ Pertemuan 13 melanjutkan P12 dengan menambahkan alur pemilihan satu data kontak 
 
 ## Pengujian
 
-### D.3 Pengujian Tautan Edit dan Pengiriman Primary Key
+### Pengujian Tautan Edit dan Pengiriman Primary Key
 
 | ID record | Tautan Edit | Parameter ID pada URL | Hasil |
 | --- | --- | --- | --- |
@@ -43,12 +43,32 @@ Contoh URL yang diperiksa:
 
 **Status pengujian:** Berhasil.
 
+### E.4 Pengujian Penerimaan dan Validasi Primary Key melalui GET
+
+| Parameter ID | Kondisi yang diuji | Hasil aktual |
+| --- | --- | --- |
+| `4` | Bilangan bulat positif | Lolos validasi; tidak menampilkan pesan `ID data tidak valid.` |
+| `abc` | Bukan bilangan bulat | Ditolak; menampilkan `ID data tidak valid.` |
+| `0` | Di bawah batas minimal 1 | Ditolak; menampilkan `ID data tidak valid.` |
+| `id[]=1` | Nilai berbentuk array, bukan teks | Ditolak; menampilkan `ID data tidak valid.` |
+| `  4  ` | Bilangan bulat dengan spasi di sekelilingnya | Spasi dipangkas; lolos validasi |
+
+URL yang diuji:
+
+- ID valid: `index.php?id=4#contact`
+- ID tidak valid: `index.php?id=abc#contact`
+- ID tidak valid: `index.php?id=0#contact`
+
+**Catatan hasil:** Parameter diterima melalui GET, nilai array ditolak, spasi di awal/akhir input dipangkas, lalu `FILTER_VALIDATE_INT` dengan `min_range` 1 membedakan ID valid dan tidak valid. Pesan kesalahan ditampilkan sesudah formulir. Tidak ada kendala.
+
+**Status pengujian:** Berhasil.
+
 ### Checklist alur
 
 - Muat halaman dan pastikan setiap kartu dan baris tabel data kontak memiliki tautan **Edit**. Tautan harus mengarah ke `index.php?id=<id>#contact`.
 - Pilih sebuah data. Pastikan setiap field formulir terisi dari baris dengan ID tersebut, termasuk radio, checkbox, select, dan textarea.
 - Uji ID berikut pada URL halaman:
-  - `?id=abc`, `?id=0`, atau `?id[]=1`: tampilkan pesan ID tidak valid.
+  - `?id=abc`, `?id=0`, atau `?id[]=1`: tampilkan pesan `ID data tidak valid.`.
   - ID positif yang tidak ada, misalnya `?id=999999`: tampilkan pesan bahwa data tidak ditemukan.
 - Pada mode edit, pastikan tombol **Simpan perubahan (materi P14)** dinonaktifkan dan data tetap tidak berubah. Jumlah baris pada tabel juga tidak boleh bertambah setelah permintaan formulir edit.
 - Kirim formulir kontak dalam mode biasa. Pastikan validasi, pesan hasil, penyimpanan kontak baru, dan daftar kontak P12 tetap berjalan.
