@@ -4,19 +4,6 @@ Pertemuan 14 melanjutkan P13 dengan mengaktifkan penyimpanan perubahan pada form
 
 Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga sebagai baseline dan tidak perlu dimodifikasi untuk menyelesaikan modul P14.
 
-## Identitas
-
-- Nama: Felix Sebastian
-- NIM: `2611500001`
-- Kelompok: TI1A
-- Mata kuliah: Pemrograman Web Dasar
-- Tahun ajaran: 2026/2027 Gasal
-- Modul acuan: `Modul P14 - PWD OBE 2026.2027.Gasal - v2.0 by Yohanes Setiawan Japriadi.pdf`
-- Basis data P14: `db_pwd_2611500001`
-- Nama tabel: `tbl_kontak_2611500001`
-- Berkas utama: `index.php`
-- Berkas ekspor SQL akhir: `db_pwd_nim.sql`
-
 ## Tujuan P14
 
 1. Menerima formulir melalui metode POST.
@@ -28,22 +15,6 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 7. Menerapkan redirect setelah POST agar refresh tidak mengirim ulang perubahan.
 8. Mempertahankan fungsi CREATE dan READ P13.
 9. Mendokumentasikan hasil pengujian dan ekspor basis data P14.
-
-## Ringkasan Modul P14
-
-Tahapan modul P14 dibagi menjadi Poin A sampai K:
-
-- **Poin A:** Mendokumentasikan identitas pengembangan dan ruang lingkup P14.
-- **Poin B:** Memastikan baseline P13, menyalin proyek ke P14, dan memeriksa lingkungan Laragon serta basis data.
-- **Poin C:** Mendokumentasikan alur pemahaman proses CREATE, READ, dan UPDATE.
-- **Poin D:** Mengaktifkan pemrosesan POST, aksi tersembunyi, dan pemisahan tombol tambah/edit.
-- **Poin E:** Memeriksa metode permintaan, nilai aksi, dan primary key.
-- **Poin F:** Menormalisasi serta memvalidasi data POST beserta old input.
-- **Poin G:** Mengecek keberadaan record dan menjalankan UPDATE dengan prepared statement.
-- **Poin H:** Menerapkan PRG dan flash message.
-- **Poin I:** Mempertahankan nilai formulir serta menangani primary key dan record yang tidak valid.
-- **Poin J:** Menyempurnakan mode formulir dan memverifikasi nilai terbaru melalui READ.
-- **Poin K:** Melengkapi database SQL, README, dan pengujian akhir.
 
 ## Alur Data P14
 
@@ -72,15 +43,30 @@ Tahapan modul P14 dibagi menjadi Poin A sampai K:
 
 ## Status Poin
 
-| Poin | Status | Ringkasan |
-| --- | --- | --- |
-| A | Selesai | Identitas pengembangan, tujuan, ruang lingkup, dan ringkasan modul P14 didokumentasikan. |
-| B-K | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin A di-commit dan di-push secara manual oleh pengguna. |
+| Poin | Status                          | Ringkasan                                                                                         |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| A    | Selesai                         | Identitas pengembangan, tujuan, ruang lingkup, dan ringkasan modul P14 didokumentasikan.          |
+| B    | Selesai                         | Baseline P13, artefak P14, Laragon, Apache, MySQL, dan akses browser telah diverifikasi.           |
+| C-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin B di-commit dan di-push secara manual oleh pengguna.                     |
+
+## Verifikasi Poin B
+
+- Direktori P13 tetap menjadi baseline dan tidak mengalami perubahan.
+- File `index.php`, `koneksi.php`, `fungsi.php`, `script.js`, `style.css`, dan `db_pwd_2611500001.sql` pada P14 identik dengan versi P13 berdasarkan pembanding hash file.
+- Aset `img/Foto-Profil.jpg` pada P14 identik dengan aset P13.
+- Apache Laragon aktif dan aplikasi P14 merespons HTTP `200` pada `http://2611500001-pwd-ti1a-2627o.test/pertemuan-14/index.php`.
+- Judul halaman yang diterima adalah `Profil Mahasiswa`.
+- MySQL aktif dan basis data `db_pwd_2611500001` beserta tabel `tbl_kontak_2611500001` tersedia.
+- Pemeriksaan awal menemukan satu record pada tabel kontak.
+- Sintaks PHP P14 untuk `index.php`, `koneksi.php`, dan `fungsi.php` lolos pemeriksaan dengan PHP `8.1.10`.
 
 ## Hasil Pengujian
 
-Belum ada hasil pengujian P14 yang dapat dicatat pada tahap ini. Pengujian akan ditambahkan mulai Poin B dan diperbarui pada Poin-poin implementasi berikutnya, dengan bukti berdasarkan Apache/Laragon, phpMyAdmin, dan browser.
+Poin B belum menguji operasi UPDATE karena implementasi P14 belum dimulai. Pengujian UPDATE, validasi, PRG, session, record tidak valid, dan hasil akhir akan ditambahkan pada Poin-poin berikutnya.
 
 ## Menjalankan
 
-Menjalankan P14 akan diperbarui setelah proyek dan konfigurasi P14 diselesaikan pada Poin berikutnya. Environment yang digunakan adalah Laragon pada Windows dengan Apache, MySQL, PHP, dan MySQLi.
+1. Jalankan Apache dan MySQL melalui Laragon.
+2. Pastikan basis data `db_pwd_2611500001` dan tabel `tbl_kontak_2611500001` tersedia.
+3. Pastikan konfigurasi pada `koneksi.php` cocok dengan kredensial MySQL lokal.
+4. Buka `http://2611500001-pwd-ti1a-2627o.test/pertemuan-14/index.php`.
