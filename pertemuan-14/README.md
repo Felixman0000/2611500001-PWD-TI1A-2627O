@@ -52,7 +52,29 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | E    | Selesai                         | Pemeriksaan metode POST, aksi formulir, dan primary key update diimplementasikan.                 |
 | F    | Selesai                         | Normalisasi, duplikasi minat, validasi server, dan old input sesi diimplementasikan.             |
 | G    | Selesai                         | Pemeriksaan record dan prepared statement UPDATE diimplementasikan beserta penanganan kesalahan. |
-| H-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin G di-commit dan di-push secara manual oleh pengguna.                     |
+| H    | Selesai                         | PRG dan flash message diperlakukan sebagai pesan sekali tampil melalui session.                   |
+| I-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin H di-commit dan di-push secara manual oleh pengguna.                     |
+
+## Verifikasi Poin H
+
+- Setiap permintaan POST dialihkan menggunakan `header("Location: ...")`.
+- Update berhasil dialihkan ke `index.php#contact`.
+- Update gagal atau record tidak ditemukan dialihkan ke `index.php?id={id}#contact`.
+- Flash message disimpan pada session sebagai `status_validasi`/`contact_form_status`.
+- Daftar error disimpan sebagai `form_errors`/`contact_form_errors`.
+- Nilai lama disimpan sebagai `old_input`/`contact_form_old`.
+- Nilai session diambil satu kali saat GET dan segera dihapus.
+- Refresh berikutnya tidak mengulang permintaan POST dan tidak menampilkan pesan lama.
+
+### Hasil Aktual Pengujian Poin H
+
+| Pengujian | HTTP/Redirect | Hasil |
+| --- | --- | --- |
+| UPDATE valid ID `4` | `302` ke `index.php#contact` | Data berubah dan redirect GET berhasil |
+| Reload halaman setelah update | GET ulang | Tidak mengirim ulang POST; record tidak bertambah atau diubah lagi |
+| Refresh kedua halaman | GET ulang | Flash success tidak boleh tampil kembali |
+
+Pengujian update Poin H menggunakan nama `Uji P14 H`, email `uji-p14h@example.com`, semester `6`, tanggal `2026-12-14`, jenis pesan `saran`, minat `HTML, CSS`, prodi `TI`, dan pesan `Uji PRG Poin H`. Setelah uji, record dikembalikan ke baseline `aufa dwiiiiiii`, email `Ghanwnwe@gmail.com`, semester `2`, tanggal `2026-12-07`, jenis pesan `pertanyaan`, minat `HTML`, prodi `SI`, dan pesan `dfwqqefv`.
 
 ## Verifikasi Poin B
 

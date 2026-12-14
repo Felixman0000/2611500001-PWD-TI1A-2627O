@@ -304,6 +304,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	}
 
 	// PRG: mencegah pengiriman POST berulang ketika halaman dimuat ulang.
+	$_SESSION["status_validasi"] = $_SESSION["contact_form_status"] ?? "";
+	$_SESSION["form_errors"] = $_SESSION["contact_form_errors"] ?? [];
+	$_SESSION["old_input"] = $_SESSION["contact_form_old"] ?? [];
 	if ($aksiForm === "update") {
 		header("Location: " . ($updateBerhasil ? "index.php#contact" : "index.php?id=" . $postedEditIdValid . "#contact"));
 	} else {
@@ -312,13 +315,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	exit;
 }
 
-$oldInput = $_SESSION["contact_form_old"] ?? [];
-$contactErrors = $_SESSION["contact_form_errors"] ?? [];
-$contactFormStatus = $_SESSION["contact_form_status"] ?? "";
+$oldInput = $_SESSION["old_input"] ?? ($_SESSION["contact_form_old"] ?? []);
+$contactErrors = $_SESSION["form_errors"] ?? ($_SESSION["contact_form_errors"] ?? []);
+$contactFormStatus = $_SESSION["status_validasi"] ?? ($_SESSION["contact_form_status"] ?? "");
 unset(
 	$_SESSION["contact_form_old"],
 	$_SESSION["contact_form_errors"],
-	$_SESSION["contact_form_status"]
+	$_SESSION["contact_form_status"],
+	$_SESSION["old_input"],
+	$_SESSION["form_errors"],
+	$_SESSION["status_validasi"]
 );
 
 // P13: Menentukan mode formulir dan status record.
