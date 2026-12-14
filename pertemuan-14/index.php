@@ -73,14 +73,35 @@ if ($isEditMode) {
 
 // P7: Memproses formulir kontak dan menyimpan data valid ke basis data.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-	if ($isEditMode || ($_POST["form_mode"] ?? "") === "edit") {
-		$postedEditId = filter_var(
-			$_POST["contact_id"] ?? ($_GET["id"] ?? ""),
+	// P14: Membatasi aksi POST sebelum memproses field formulir.
+	$aksiForm = is_string($_POST["aksi"] ?? null)
+		? trim($_POST["aksi"])
+		: "";
+
+	if (!in_array($aksiForm, ["tambah", "update"], true)) {
+		$_SESSION["contact_form_status"] = "Aksi formulir tidak valid.";
+		header("Location: index.php#contact");
+		exit;
+	}
+
+	if ($aksiForm === "update") {
+		$postedEditId = is_string($_POST["contact_id"] ?? null)
+			? trim($_POST["contact_id"])
+			: "";
+		$postedEditIdValid = filter_var(
+			$postedEditId,
 			FILTER_VALIDATE_INT,
 			["options" => ["min_range" => 1]]
 		);
-		$_SESSION["contact_form_status"] = "P13 hanya menampilkan data pada formulir edit. Penyimpanan perubahan dibahas di P14.";
-		header("Location: index.php" . ($postedEditId === false ? "" : "?id=" . $postedEditId) . "#contact");
+
+		if ($postedEditIdValid === false) {
+			$_SESSION["contact_form_status"] = "ID data tidak valid.";
+			header("Location: index.php#contact");
+			exit;
+		}
+
+		$_SESSION["contact_form_status"] = "Permintaan update diterima. Penyimpanan perubahan dilanjutkan pada Poin G.";
+		header("Location: index.php?id=" . (int) $postedEditIdValid . "#contact");
 		exit;
 	}
 

@@ -43,13 +43,14 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 
 ## Status Poin
 
-| Poin | Status                          | Ringkasan                                                                                         |
-| ---- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| A    | Selesai                         | Identitas pengembangan, tujuan, ruang lingkup, dan ringkasan modul P14 didokumentasikan.          |
+| Poin | Status                          | Ringkasan                                                                                          |
+| ---- | ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A    | Selesai                         | Identitas pengembangan, tujuan, ruang lingkup, dan ringkasan modul P14 didokumentasikan.           |
 | B    | Selesai                         | Baseline P13, artefak P14, Laragon, Apache, MySQL, dan akses browser telah diverifikasi.           |
 | C    | Selesai                         | Pemahaman alur CREATE, READ, UPDATE, PRG, validasi, dan prepared statement didokumentasikan.       |
 | D    | Selesai                         | Hidden aksi dan primary key, atribut validasi mode, serta pemisahan tombol tambah/edit diaktifkan. |
-| E-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin D di-commit dan di-push secara manual oleh pengguna.                     |
+| E    | Selesai                         | Pemeriksaan metode POST, aksi formulir, dan primary key update diimplementasikan.                 |
+| F-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin E di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin B
 
@@ -111,6 +112,25 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 - Pengujian HTTP mode tambah menghasilkan status `200` dengan hidden `aksi=tambah`, tombol **Kirim**, dan tombol **Batal**.
 - Pengujian HTTP mode edit pada record valid ID `4` menghasilkan status `200` dengan hidden `aksi=update`, hidden `contact_id`, dan tombol **Simpan Perubahan**.
 - Pemeriksaan HTML memastikan pembatas `onsubmit="return false;"` tidak lagi ada pada Poin D.
+
+### Hasil Aktual Pengujian Poin E
+
+| Pengujian POST | Location redirect | Hasil |
+| --- | --- | --- |
+| `aksi=lain` | `index.php#contact` | HTTP `302`; pesan `Aksi formulir tidak valid.` tampil |
+| `aksi=update&contact_id=abc` | `index.php#contact` | HTTP `302`; pesan `ID data tidak valid.` tampil |
+| `aksi=update&contact_id[]=1` | `index.php#contact` | HTTP `302`; primary key berbentuk array ditolak |
+| `aksi=update&contact_id=4` | `index.php?id=4#contact` | HTTP `302`; redirect menuju record edit ID `4` |
+
+## Verifikasi Poin E
+
+- Permintaan selain POST tetap memuat halaman dengan alur GET/READ yang tersedia.
+- Nilai `aksi` dibatasi hanya `tambah` atau `update`.
+- Aksi selain dua nilai tersebut menghasilkan pesan `Aksi formulir tidak valid.`.
+- Aksi `update` mewajibkan `contact_id` berupa bilangan bulat positif.
+- `contact_id=abc`, `0`, dan nilai array ditolak sebagai `ID data tidak valid.`.
+- Update dengan primary key valid sementara dialihkan ke URL record edit pada Poin E.
+- Penyimpanan nilai perubahan belum dijalankan pada Poin E; operasi SQL `UPDATE` dilanjutkan pada Poin G.
 
 ## Hasil Pengujian
 
