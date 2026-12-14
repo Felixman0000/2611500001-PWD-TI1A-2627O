@@ -47,7 +47,8 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | ---- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
 | A    | Selesai                         | Identitas pengembangan, tujuan, ruang lingkup, dan ringkasan modul P14 didokumentasikan.          |
 | B    | Selesai                         | Baseline P13, artefak P14, Laragon, Apache, MySQL, dan akses browser telah diverifikasi.           |
-| C-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin B di-commit dan di-push secara manual oleh pengguna.                     |
+| C    | Selesai                         | Pemahaman alur CREATE, READ, UPDATE, PRG, validasi, dan prepared statement didokumentasikan.       |
+| D-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin C di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin B
 
@@ -59,6 +60,43 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 - MySQL aktif dan basis data `db_pwd_2611500001` beserta tabel `tbl_kontak_2611500001` tersedia.
 - Pemeriksaan awal menemukan satu record pada tabel kontak.
 - Sintaks PHP P14 untuk `index.php`, `koneksi.php`, dan `fungsi.php` lolos pemeriksaan dengan PHP `8.1.10`.
+
+## Pemahaman Poin C
+
+### CREATE dan READ yang Dipertahankan
+
+- CREATE tetap menerima input melalui `POST` dan menyimpan record baru menggunakan prepared statement `INSERT`.
+- READ mengambil seluruh data dengan `SELECT` untuk menampilkan daftar kartu dan tabel.
+- Tautan Edit mengirim primary key melalui parameter GET `id` dan fragment `#contact`.
+- Nilai edit dimuat dengan prepared statement `SELECT ... WHERE id = ?`.
+
+### UPDATE yang Akan Diimplementasikan
+
+1. Formulir mengirim aksi tersembunyi `tambah` atau `update`.
+2. Mode update mengirim juga primary key `contact_id`.
+3. Nilai POST dinormalisasi dengan `trim()`, sedangkan minat dibatasi pada `HTML` dan `CSS`.
+4. Server memvalidasi nama, email, semester, tanggal, jenis pesan, minat, prodi, dan pesan.
+5. Primary key diverifikasi sebagai bilangan bulat positif sebelum dipakai.
+6. Record diperiksa menggunakan `SELECT id FROM tbl_kontak_2611500001 WHERE id = ?`.
+7. Perubahan disimpan menggunakan prepared statement `UPDATE`.
+8. Statement memakai sembilan parameter: delapan nilai field dan satu `id` pada kondisi `WHERE`.
+9. SQL tidak dibentuk dengan penggabungan langsung nilai POST.
+
+### PRG, Session, dan Penanganan Hasil
+
+- Nilai lama dan daftar kesalahan disimpan pada session ketika validasi gagal.
+- Pesan berhasil/gagal disimpan sebagai flash message session.
+- Setelah POST, halaman dialihkan kembali melalui `header("Location: ...")` agar refresh tidak mengulang request.
+- UPDATE berhasil diarahkan ke `index.php#contact`.
+- UPDATE gagal validasi atau operasi diarahkan kembali ke `index.php?id={id}#contact`.
+- Flash message dan nilai lama hanya diambil sekali, lalu session dibersihkan.
+
+### Kondisi Formulir
+
+- Tanpa parameter `id`: mode tambah dan tombol Kirim/Batal ditampilkan.
+- `id` valid dan record ditemukan: mode edit dan tombol Simpan Perubahan ditampilkan.
+- `id` tidak valid: pesan kesalahan ditampilkan dan formulir diblokir.
+- `id` valid tetapi record tidak ditemukan: pesan record tidak ditemukan ditampilkan.
 
 ## Hasil Pengujian
 
