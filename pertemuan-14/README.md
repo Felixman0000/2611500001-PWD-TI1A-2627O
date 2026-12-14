@@ -51,7 +51,8 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | D    | Selesai                         | Hidden aksi dan primary key, atribut validasi mode, serta pemisahan tombol tambah/edit diaktifkan. |
 | E    | Selesai                         | Pemeriksaan metode POST, aksi formulir, dan primary key update diimplementasikan.                 |
 | F    | Selesai                         | Normalisasi, duplikasi minat, validasi server, dan old input sesi diimplementasikan.             |
-| G-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin F di-commit dan di-push secara manual oleh pengguna.                     |
+| G    | Selesai                         | Pemeriksaan record dan prepared statement UPDATE diimplementasikan beserta penanganan kesalahan. |
+| H-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin G di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin B
 
@@ -149,6 +150,24 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 - Validasi gagal menyimpan `contact_form_errors` dan `contact_form_old` pada session.
 - Aksi tambah tetap mempertahankan INSERT P13.
 - Aksi update masih belum menjalankan SQL `UPDATE`; operasi tersebut dilanjutkan pada Poin G.
+
+## Verifikasi Poin G
+
+- UPDATE valid pertama memeriksa keberadaan record menggunakan `SELECT id ... WHERE id = ?`.
+- Record valid dijalankan melalui prepared statement `UPDATE`.
+- Statement update memakai sembilan parameter bertipe `ssisssssi`.
+- Kegagalan prepare/bind/execute mencatat error ke log PHP dan menyimpan pesan kegagalan pada session.
+- Update berhasil mengarahkan ke `index.php#contact`.
+- Update gagal atau record tidak ditemukan mengarahkan kembali ke `index.php?id={id}#contact`.
+
+### Hasil Aktual Pengujian Poin G
+
+| Pengujian | HTTP/Redirect | Hasil |
+| --- | --- | --- |
+| Update valid record ID `4` | `302` ke `index.php#contact` | Data berubah sesuai input uji |
+| Record ID `999999` dengan data valid | `302` ke `index.php?id=999999#contact` | Record tidak ditemukan, data tidak berubah |
+
+Pengujian UPDATE sementara menggunakan nama `Uji P14 G`, email `uji-p14g@example.com`, semester `5`, tanggal `2026-12-14`, jenis pesan `saran`, minat `HTML, CSS`, prodi `TI`, dan pesan `Uji UPDATE Poin G`. Setelah diverifikasi, record ID `4` dikembalikan ke nilai baseline `aufa dwiiiiiii`, email `Ghanwnwe@gmail.com`, semester `2`, tanggal `2026-12-07`, jenis pesan `pertanyaan`, minat `HTML`, prodi `SI`, dan pesan `dfwqqefv`.
 
 ### Hasil Aktual Pengujian Poin F
 

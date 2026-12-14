@@ -85,6 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	}
 
 	$postedEditIdValid = null;
+	$updateBerhasil = false;
 	if ($aksiForm === "update") {
 		$postedEditId = is_string($_POST["contact_id"] ?? null)
 			? trim($_POST["contact_id"])
@@ -171,8 +172,91 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		$_SESSION["contact_form_old"] = $contactFormData;
 	} else {
 		if ($aksiForm === "update") {
-			$_SESSION["contact_form_status"] = "Validasi update berhasil. Penyimpanan perubahan dilanjutkan pada Poin G.";
-			unset($_SESSION["contact_form_old"], $_SESSION["contact_form_errors"]);
+			$minatText = implode(", ", $minat);
+			$updateBerhasil = false;
+
+			$sqlExist = "SELECT id FROM tbl_kontak_2611500001 WHERE id = ?";
+			$stmtExist = mysqli_prepare($koneksi, $sqlExist);
+
+			if (!$stmtExist) {
+				$updateError = mysqli_error($koneksi) ?: "Prepare existence check failed.";
+				error_log("Gagal menyiapkan pemeriksaan record update: " . $updateError);
+				$_SESSION["contact_form_status"] = "Kueri pembaruan data gagal disiapkan.";
+				$_SESSION["contact_form_old"] = $contactFormData;
+			} else {
+				if (!mysqli_stmt_bind_param($stmtExist, "i", $postedEditIdValid)) {
+					$updateError = mysqli_stmt_error($stmtExist) ?: "Binding existence check failed.";
+					error_log("Gagal mengikat pemeriksaan record update: " . $updateError);
+					$_SESSION["contact_form_status"] = "Kueri pembaruan data gagal dijalankan.";
+					$_SESSION["contact_form_old"] = $contactFormData;
+				} elseif (!mysqli_stmt_execute($stmtExist)) {
+					$updateError = mysqli_stmt_error($stmtExist) ?: "Executing existence check failed.";
+					error_log("Gagal menjalankan pemeriksaan record update: " . $updateError);
+					$_SESSION["contact_form_status"] = "Kueri pembaruan data gagal dijalankan.";
+					$_SESSION["contact_form_old"] = $contactFormData;
+				} else {
+					mysqli_stmt_bind_result($stmtExist, $recordId);
+					$recordExist = mysqli_stmt_fetch($stmtExist);
+
+					if ($recordExist === false) {
+						error_log("Gagal membaca hasil pemeriksaan record update: " . mysqli_stmt_error($stmtExist));
+						$_SESSION["contact_form_status"] = "Hasil pemeriksaan record update gagal dibaca.";
+						$_SESSION["contact_form_old"] = $contactFormData;
+					} elseif ($recordExist === null) {
+						$_SESSION["contact_form_status"] = "Data dengan ID tersebut tidak ditemukan.";
+						$_SESSION["contact_form_old"] = $contactFormData;
+					} else {
+						mysqli_stmt_close($stmtExist);
+						$stmtExist = null;
+
+						$sqlUpdate = "UPDATE tbl_kontak_2611500001
+							SET nama = ?, email = ?, semester = ?, tanggal = ?, jenis_pesan = ?, minat = ?, prodi = ?, pesan = ?
+							WHERE id = ?";
+						$stmtUpdate = mysqli_prepare($koneksi, $sqlUpdate);
+
+						if (!$stmtUpdate) {
+							$updateError = mysqli_error($koneksi) ?: "Prepare update failed.";
+							error_log("Gagal menyiapkan kueri update: " . $updateError);
+							$_SESSION["contact_form_status"] = "Perubahan data gagal disimpan.";
+							$_SESSION["contact_form_old"] = $contactFormData;
+						} elseif (!mysqli_stmt_bind_param(
+							$stmtUpdate,
+							"ssisssssi",
+							$nama,
+							$email,
+							$semesterNumber,
+							$tanggal,
+							$jenisPesan,
+							$minatText,
+							$prodi,
+							$pesan,
+							$postedEditIdValid
+						)) {
+							$updateError = mysqli_stmt_error($stmtUpdate) ?: "Binding update failed.";
+							error_log("Gagal mengikat parameter update: " . $updateError);
+							$_SESSION["contact_form_status"] = "Perubahan data gagal disimpan.";
+							$_SESSION["contact_form_old"] = $contactFormData;
+						} elseif (!mysqli_stmt_execute($stmtUpdate)) {
+							$updateError = mysqli_stmt_error($stmtUpdate) ?: "Executing update failed.";
+							error_log("Gagal menjalankan kueri update: " . $updateError);
+							$_SESSION["contact_form_status"] = "Perubahan data gagal disimpan.";
+							$_SESSION["contact_form_old"] = $contactFormData;
+						} else {
+							$_SESSION["form_data"] = $contactFormData;
+							$_SESSION["contact_form_status"] = "Perubahan data berhasil disimpan.";
+							unset($_SESSION["contact_form_old"], $_SESSION["contact_form_errors"]);
+							$updateBerhasil = true;
+						}
+
+						if (isset($stmtUpdate) && $stmtUpdate) {
+							mysqli_stmt_close($stmtUpdate);
+						}
+					}
+				}
+				if ($stmtExist) {
+					mysqli_stmt_close($stmtExist);
+				}
+			}
 		} else {
 			$minatText = implode(", ", $minat);
 			$sqlInsert = "INSERT INTO tbl_kontak_2611500001
@@ -221,7 +305,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 	// PRG: mencegah pengiriman POST berulang ketika halaman dimuat ulang.
 	if ($aksiForm === "update") {
-		header("Location: index.php?id=" . $postedEditIdValid . "#contact");
+		header("Location: " . ($updateBerhasil ? "index.php#contact" : "index.php?id=" . $postedEditIdValid . "#contact"));
 	} else {
 		header("Location: index.php#contact");
 	}
