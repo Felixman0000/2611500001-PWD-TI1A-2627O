@@ -84,6 +84,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		exit;
 	}
 
+	$postedEditIdValid = null;
 	if ($aksiForm === "update") {
 		$postedEditId = is_string($_POST["contact_id"] ?? null)
 			? trim($_POST["contact_id"])
@@ -99,25 +100,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 			header("Location: index.php#contact");
 			exit;
 		}
-
-		$_SESSION["contact_form_status"] = "Permintaan update diterima. Penyimpanan perubahan dilanjutkan pada Poin G.";
-		header("Location: index.php?id=" . (int) $postedEditIdValid . "#contact");
-		exit;
+		$postedEditIdValid = (int) $postedEditIdValid;
 	}
 
-	$nama = trim((string) ($_POST["nama"] ?? ""));
-	$email = trim((string) ($_POST["email"] ?? ""));
-	$semesterForm = trim((string) ($_POST["semester"] ?? ""));
-	$tanggal = trim((string) ($_POST["tanggal"] ?? ""));
-	$jenisPesan = trim((string) ($_POST["jenis_pesan"] ?? ""));
+	$nama = is_string($_POST["nama"] ?? null) ? trim($_POST["nama"]) : "";
+	$email = is_string($_POST["email"] ?? null) ? trim($_POST["email"]) : "";
+	$semesterForm = is_string($_POST["semester"] ?? null) ? trim($_POST["semester"]) : "";
+	$tanggal = is_string($_POST["tanggal"] ?? null) ? trim($_POST["tanggal"]) : "";
+	$jenisPesan = is_string($_POST["jenis_pesan"] ?? null) ? trim($_POST["jenis_pesan"]) : "";
 	$minatInput = $_POST["minat"] ?? [];
-	$prodi = trim((string) ($_POST["prodi"] ?? ""));
-	$pesan = trim((string) ($_POST["pesan"] ?? ""));
+	$prodi = is_string($_POST["prodi"] ?? null) ? trim($_POST["prodi"]) : "";
+	$pesan = is_string($_POST["pesan"] ?? null) ? trim($_POST["pesan"]) : "";
 
 	$minat = [];
 	if (is_array($minatInput)) {
 		foreach ($minatInput as $topik) {
-			if (is_string($topik) && in_array($topik, ["HTML", "CSS"], true)) {
+			if (
+				is_string($topik)
+				&& in_array($topik, ["HTML", "CSS"], true)
+				&& !in_array($topik, $minat, true)
+			) {
 				$minat[] = $topik;
 			}
 		}
@@ -168,52 +170,61 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		$_SESSION["contact_form_errors"] = $contactErrors;
 		$_SESSION["contact_form_old"] = $contactFormData;
 	} else {
-		$minatText = implode(", ", $minat);
-		$sqlInsert = "INSERT INTO tbl_kontak_2611500001
-			(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-		$stmt = mysqli_prepare($koneksi, $sqlInsert);
-		$insertError = "";
-		$inserted = false;
-
-		if (!$stmt) {
-			$insertError = mysqli_error($koneksi) ?: "Prepare statement failed.";
-		} elseif (!mysqli_stmt_bind_param(
-			$stmt,
-			"ssisssss",
-			$nama,
-			$email,
-			$semesterNumber,
-			$tanggal,
-			$jenisPesan,
-			$minatText,
-			$prodi,
-			$pesan
-		)) {
-			$insertError = mysqli_stmt_error($stmt) ?: "Binding insert values failed.";
-		} elseif (!mysqli_stmt_execute($stmt)) {
-			$insertError = mysqli_stmt_error($stmt) ?: "Executing insert statement failed.";
-		} else {
-			$inserted = true;
-		}
-
-		if ($stmt) {
-			mysqli_stmt_close($stmt);
-		}
-
-		if (!$inserted) {
-			error_log("Gagal menyimpan data kontak: " . $insertError);
-			$_SESSION["contact_form_status"] = "Data kontak gagal disimpan ke basis data. Silakan coba lagi.";
-			$_SESSION["contact_form_old"] = $contactFormData;
-		} else {
-			$_SESSION["form_data"] = $contactFormData;
-			$_SESSION["contact_form_status"] = "Data kontak berhasil disimpan.";
+		if ($aksiForm === "update") {
+			$_SESSION["contact_form_status"] = "Validasi update berhasil. Penyimpanan perubahan dilanjutkan pada Poin G.";
 			unset($_SESSION["contact_form_old"], $_SESSION["contact_form_errors"]);
+		} else {
+			$minatText = implode(", ", $minat);
+			$sqlInsert = "INSERT INTO tbl_kontak_2611500001
+				(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+			$stmt = mysqli_prepare($koneksi, $sqlInsert);
+			$insertError = "";
+			$inserted = false;
+
+			if (!$stmt) {
+				$insertError = mysqli_error($koneksi) ?: "Prepare statement failed.";
+			} elseif (!mysqli_stmt_bind_param(
+				$stmt,
+				"ssisssss",
+				$nama,
+				$email,
+				$semesterNumber,
+				$tanggal,
+				$jenisPesan,
+				$minatText,
+				$prodi,
+				$pesan
+			)) {
+				$insertError = mysqli_stmt_error($stmt) ?: "Binding insert values failed.";
+			} elseif (!mysqli_stmt_execute($stmt)) {
+				$insertError = mysqli_stmt_error($stmt) ?: "Executing insert statement failed.";
+			} else {
+				$inserted = true;
+			}
+
+			if ($stmt) {
+				mysqli_stmt_close($stmt);
+			}
+
+			if (!$inserted) {
+				error_log("Gagal menyimpan data kontak: " . $insertError);
+				$_SESSION["contact_form_status"] = "Data kontak gagal disimpan ke basis data. Silakan coba lagi.";
+				$_SESSION["contact_form_old"] = $contactFormData;
+			} else {
+				$_SESSION["form_data"] = $contactFormData;
+				$_SESSION["contact_form_status"] = "Data kontak berhasil disimpan.";
+				unset($_SESSION["contact_form_old"], $_SESSION["contact_form_errors"]);
+			}
 		}
 	}
 
 	// PRG: mencegah pengiriman POST berulang ketika halaman dimuat ulang.
-	header("Location: index.php#contact");
+	if ($aksiForm === "update") {
+		header("Location: index.php?id=" . $postedEditIdValid . "#contact");
+	} else {
+		header("Location: index.php#contact");
+	}
 	exit;
 }
 

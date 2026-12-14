@@ -50,7 +50,8 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | C    | Selesai                         | Pemahaman alur CREATE, READ, UPDATE, PRG, validasi, dan prepared statement didokumentasikan.       |
 | D    | Selesai                         | Hidden aksi dan primary key, atribut validasi mode, serta pemisahan tombol tambah/edit diaktifkan. |
 | E    | Selesai                         | Pemeriksaan metode POST, aksi formulir, dan primary key update diimplementasikan.                 |
-| F-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin E di-commit dan di-push secara manual oleh pengguna.                     |
+| F    | Selesai                         | Normalisasi, duplikasi minat, validasi server, dan old input sesi diimplementasikan.             |
+| G-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin F di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin B
 
@@ -131,6 +132,33 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 - `contact_id=abc`, `0`, dan nilai array ditolak sebagai `ID data tidak valid.`.
 - Update dengan primary key valid sementara dialihkan ke URL record edit pada Poin E.
 - Penyimpanan nilai perubahan belum dijalankan pada Poin E; operasi SQL `UPDATE` dilanjutkan pada Poin G.
+
+## Verifikasi Poin F
+
+- Semua nilai teks dinormalisasi dengan `trim()`.
+- Checkbox `minat[]` dibatasi pada `HTML` dan `CSS`.
+- Nilai minat duplikat dihilangkan.
+- Nama divalidasi 3 sampai 50 karakter.
+- Email harus format valid dan maksimal 255 karakter.
+- Semester harus bilangan bulat dari 1 sampai 14.
+- Tanggal harus format `YYYY-MM-DD` dan tanggal kalender valid.
+- Jenis pesan dibatasi `pertanyaan` atau `saran`.
+- Minat minimal satu nilai.
+- Prodi dibatasi `SI` atau `TI`.
+- Pesan wajib diisi dan maksimal 300 karakter.
+- Validasi gagal menyimpan `contact_form_errors` dan `contact_form_old` pada session.
+- Aksi tambah tetap mempertahankan INSERT P13.
+- Aksi update masih belum menjalankan SQL `UPDATE`; operasi tersebut dilanjutkan pada Poin G.
+
+### Hasil Aktual Pengujian Poin F
+
+| Pengujian | HTTP/Redirect | Hasil |
+| --- | --- | --- |
+| Tambah dengan nama, email, semester, tanggal, jenis pesan, prodi, dan pesan tidak valid | `302` ke `index.php#contact` | Pesan nama, email, semester, dan tanggal tampil |
+| Update ID `4` dengan seluruh nilai valid | `302` ke `index.php?id=4#contact` | Validasi berhasil; record database tetap tidak berubah |
+| Minat `HTML`, `HTML`, dan `CSS` | Aksi update valid | Nilai duplikat HTML dihilangkan pada pemrosesan |
+
+Pemeriksaan database setelah pengujian Poin F tetap menemukan record ID `4` dengan data awal `aufa`, email `Ghanwnwe@gmail.com`, semester `2`, tanggal `2026-12-07`, minat `HTML`, prodi `SI`, dan pesan `dfwqqefv`. Dengan demikian Poin F belum mengubah data.
 
 ## Hasil Pengujian
 
