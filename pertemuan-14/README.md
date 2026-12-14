@@ -55,7 +55,7 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | H    | Selesai                         | PRG dan flash message diperlakukan sebagai pesan sekali tampil melalui session.                   |
 | I    | Selesai                         | Old input edit dipertahankan dan primary key invalid/record tidak ditemukan dibedakan.             |
 | J    | Selesai                         | Form tambah/edit dan tautan READ diverifikasi; nilai UPDATE terbaru tampil pada daftar.            |
-| K    | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin J di-commit dan di-push secara manual oleh pengguna.                     |
+| K    | Selesai                         | Pengujian akhir dirangkum dan database final diekspor ke `db_pwd_nim.sql`.                        |
 
 ## Verifikasi Poin H
 
@@ -74,7 +74,7 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | --- | --- | --- |
 | UPDATE valid ID `4` | `302` ke `index.php#contact` | Data berubah dan redirect GET berhasil |
 | Reload halaman setelah update | GET ulang | Tidak mengirim ulang POST; record tidak bertambah atau diubah lagi |
-| Refresh kedua halaman | GET ulang | Flash success tidak boleh tampil kembali |
+| Refresh kedua halaman | GET ulang | Flash success tidak tampil kembali |
 
 ## Verifikasi Poin I
 
@@ -245,11 +245,27 @@ Pemeriksaan database setelah pengujian Poin F tetap menemukan record ID `4` deng
 
 ## Hasil Pengujian
 
-Poin B belum menguji operasi UPDATE karena implementasi P14 belum dimulai. Pengujian UPDATE, validasi, PRG, session, record tidak valid, dan hasil akhir akan ditambahkan pada Poin-poin berikutnya.
+### Ringkasan Pengujian Akhir Poin K
+
+| Area | Hasil akhir |
+| --- | --- |
+| Sintaks PHP | `index.php`, `koneksi.php`, dan `fungsi.php` lolos `php -l` dengan PHP `8.1.10` |
+| CREATE | Data sementara berhasil disimpan dan tampil pada READ; record uji dihapus setelah verifikasi |
+| READ | Kartu dan tabel menampilkan record; tautan Edit membawa primary key |
+| UPDATE | Perubahan record ID `4` berhasil; nilai terbaru terlihat pada READ dan prefill edit |
+| Validasi | Input invalid ditolak; pesan error dan old input tampil kembali |
+| Primary key | ID tidak valid memblokir formulir; record tidak ditemukan menampilkan pesan khusus |
+| PRG/session | Update mengembalikan HTTP `302` ke GET; pesan sukses tampil sekali dan tidak muncul pada refresh selanjutnya |
+| Kondisi akhir database | Dua record tersedia: ID `4` dan ID `9`; record ID `4` dipulihkan ke nilai sebelum pengujian |
+| Ekspor | `db_pwd_nim.sql` memuat database, struktur tabel, primary key, auto increment, dan data akhir |
+
+Pengujian CREATE menggunakan email unik `p14-k-test-20261214@example.test`; data tersebut berhasil muncul pada halaman READ, kemudian record uji ID `10` dihapus. Pengujian akhir memastikan hanya dua record tersisa. Pengujian UPDATE sementara juga dipulihkan sebelum ekspor database dibuat.
+
+File ekspor dibuat dari database lokal menggunakan `mysqldump` pada 14 Desember 2026. Ekspor memuat tabel `tbl_kontak_2611500001` dan data record ID `4` serta `9`. Dump berisi `DROP TABLE IF EXISTS`; saat mengimpor dump ke database yang sudah berisi data, struktur dan data tabel tersebut akan diganti.
 
 ## Menjalankan
 
 1. Jalankan Apache dan MySQL melalui Laragon.
-2. Pastikan basis data `db_pwd_2611500001` dan tabel `tbl_kontak_2611500001` tersedia.
+2. Jika menyiapkan database dari ekspor final, impor `db_pwd_nim.sql` melalui MySQL/phpMyAdmin. Dump membuat database `db_pwd_2611500001` dan tabel `tbl_kontak_2611500001`.
 3. Pastikan konfigurasi pada `koneksi.php` cocok dengan kredensial MySQL lokal.
 4. Buka `http://2611500001-pwd-ti1a-2627o.test/pertemuan-14/index.php`.
