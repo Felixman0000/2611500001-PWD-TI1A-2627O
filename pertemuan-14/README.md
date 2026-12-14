@@ -48,7 +48,8 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | A    | Selesai                         | Identitas pengembangan, tujuan, ruang lingkup, dan ringkasan modul P14 didokumentasikan.          |
 | B    | Selesai                         | Baseline P13, artefak P14, Laragon, Apache, MySQL, dan akses browser telah diverifikasi.           |
 | C    | Selesai                         | Pemahaman alur CREATE, READ, UPDATE, PRG, validasi, dan prepared statement didokumentasikan.       |
-| D-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin C di-commit dan di-push secara manual oleh pengguna.                     |
+| D    | Selesai                         | Hidden aksi dan primary key, atribut validasi mode, serta pemisahan tombol tambah/edit diaktifkan. |
+| E-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin D di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin B
 
@@ -97,6 +98,19 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 - `id` valid dan record ditemukan: mode edit dan tombol Simpan Perubahan ditampilkan.
 - `id` tidak valid: pesan kesalahan ditampilkan dan formulir diblokir.
 - `id` valid tetapi record tidak ditemukan: pesan record tidak ditemukan ditampilkan.
+
+## Verifikasi Poin D
+
+- Formulir tambah mengirim hidden `aksi=tambah`.
+- Formulir edit mengirim hidden `aksi=update` dan `contact_id=<id>`.
+- Atribut `data-validation="contact"` diterapkan pada mode tambah maupun edit.
+- Formulir edit tidak lagi memblokir pengiriman dengan `onsubmit="return false;"`.
+- Mode tambah menampilkan tombol **Kirim** dan **Batal**.
+- Mode edit menampilkan tombol **Simpan Perubahan** dan **Batal**.
+- Pengiriman edit belum menyimpan perubahan pada Poin D; pemeriksaan dan penyimpanan `UPDATE` dilanjutkan pada Poin berikutnya.
+- Pengujian HTTP mode tambah menghasilkan status `200` dengan hidden `aksi=tambah`, tombol **Kirim**, dan tombol **Batal**.
+- Pengujian HTTP mode edit pada record valid ID `4` menghasilkan status `200` dengan hidden `aksi=update`, hidden `contact_id`, dan tombol **Simpan Perubahan**.
+- Pemeriksaan HTML memastikan pembatas `onsubmit="return false;"` tidak lagi ada pada Poin D.
 
 ## Hasil Pengujian
 

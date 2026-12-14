@@ -384,12 +384,15 @@ switch ($programStudi) {
 				<p class="form-feedback-error" role="alert"><?= bersihkan($pesanEdit); ?></p>
 			<?php else: ?>
 			<form id="contactForm" class="js-contact-form <?= $modeEdit ? 'form-edit' : 'form-tambah' ?>"
-				<?= !$modeEdit ? 'data-validation="contact"' : '' ?>
-				action="index.php" method="post" novalidate
-				<?= $modeEdit ? 'onsubmit="return false;"' : '' ?>>
+				data-validation="contact"
+				action="index.php" method="post" novalidate>
+				<input type="hidden" name="aksi" value="<?= $modeEdit ? 'update' : 'tambah' ?>" />
+				<?php if ($modeEdit): ?>
+					<input type="hidden" name="contact_id" value="<?= bersihkan((string) $dataEdit["id"]) ?>" />
+				<?php endif; ?>
 				<?php if ($modeEdit): ?>
 					<?php if ($dataEdit !== null): ?>
-						<p role="status">Data kontak ID <?= bersihkan((string) $dataEdit["id"]) ?> dimuat ke formulir. P13 belum menyimpan perubahan.</p>
+						<p role="status">Data kontak ID <?= bersihkan((string) $dataEdit["id"]) ?> dimuat ke formulir edit.</p>
 					<?php endif; ?>
 				<?php endif; ?>
 				<?php if ($contactFormStatus !== ""): ?>
@@ -479,10 +482,8 @@ switch ($programStudi) {
 				</div>
 
 				<?php if ($modeEdit): ?>
-					<p>
-						Formulir edit sedang dalam tahap penyajian data.<br />
-						Penyimpanan perubahan akan diterapkan pada P14.
-					</p>
+					<button type="submit">Simpan Perubahan</button>
+					<button type="reset">Batal</button>
 				<?php else: ?>
 					<button type="submit">Kirim</button>
 					<button type="reset">Batal</button>
