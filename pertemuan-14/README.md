@@ -54,7 +54,8 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | G    | Selesai                         | Pemeriksaan record dan prepared statement UPDATE diimplementasikan beserta penanganan kesalahan. |
 | H    | Selesai                         | PRG dan flash message diperlakukan sebagai pesan sekali tampil melalui session.                   |
 | I    | Selesai                         | Old input edit dipertahankan dan primary key invalid/record tidak ditemukan dibedakan.             |
-| J-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin I di-commit dan di-push secara manual oleh pengguna.                     |
+| J    | Selesai                         | Form tambah/edit dan tautan READ diverifikasi; nilai UPDATE terbaru tampil pada daftar.            |
+| K    | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin J di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin H
 
@@ -93,6 +94,27 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | Update ID `999999` dengan field valid | Pesan record tidak ditemukan tampil; formulir dan tombol simpan tidak ditampilkan |
 
 Seluruh uji Poin I mendapat HTTP `200` pada halaman hasil redirect. Uji memakai input tidak valid atau ID yang tidak tersedia sehingga tidak menjalankan perubahan database.
+
+## Verifikasi Poin J
+
+- Mode tambah menampilkan aksi hidden `tambah`, tombol **Kirim**, dan **Batal**.
+- Mode edit record ID `4` menampilkan aksi hidden `update`, `contact_id=4`, tombol **Simpan Perubahan**, dan **Batal**.
+- Tautan Edit tersedia pada daftar READ.
+- Pengiriman update berhasil mengarahkan kembali ke halaman READ, yang memuat nilai terbaru.
+- Membuka ulang mode edit untuk ID yang sama memuat nilai terbaru ke dalam formulir.
+- Data pengujian dipulihkan ke nilai semula setelah verifikasi.
+
+### Hasil Aktual Pengujian Poin J
+
+| Skenario | Hasil |
+| --- | --- |
+| Mode tambah | HTTP `200`; aksi `tambah`, tombol Kirim/Batal, dan 4 tautan Edit pada daftar tampil |
+| Mode edit ID `4` | HTTP `200`; aksi `update`, hidden ID `4`, tombol Simpan Perubahan, dan data record terisi |
+| Update sementara ID `4` | HTTP `200` setelah redirect ke `index.php#contact`; nama, email, dan pesan baru terlihat pada halaman READ |
+| Buka edit setelah update | HTTP `200`; formulir edit memuat nama terbaru dan tombol Simpan Perubahan |
+| Pemulihan data uji | Record ID `4` dikembalikan ke data awal; dua record database tetap tersedia |
+
+Data sementara Poin J adalah nama `Uji P14 J`, email `uji-p14j@example.com`, semester `6`, tanggal `2026-12-14`, jenis pesan `saran`, minat `HTML, CSS`, prodi `TI`, dan pesan `Verifikasi READ Poin J`. Setelah hasil READ dan prefill edit diverifikasi, record ID `4` dipulihkan ke `aufa dwiiiiiii`, `Ghanwnwe@gmail.com`, semester `2`, tanggal `2026-12-07`, jenis pesan `pertanyaan`, minat `HTML`, prodi `SI`, pesan `dfwqqefv`.
 
 Pengujian update Poin H menggunakan nama `Uji P14 H`, email `uji-p14h@example.com`, semester `6`, tanggal `2026-12-14`, jenis pesan `saran`, minat `HTML, CSS`, prodi `TI`, dan pesan `Uji PRG Poin H`. Setelah uji, record dikembalikan ke baseline `aufa dwiiiiiii`, email `Ghanwnwe@gmail.com`, semester `2`, tanggal `2026-12-07`, jenis pesan `pertanyaan`, minat `HTML`, prodi `SI`, dan pesan `dfwqqefv`.
 
