@@ -53,7 +53,8 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | F    | Selesai                         | Normalisasi, duplikasi minat, validasi server, dan old input sesi diimplementasikan.             |
 | G    | Selesai                         | Pemeriksaan record dan prepared statement UPDATE diimplementasikan beserta penanganan kesalahan. |
 | H    | Selesai                         | PRG dan flash message diperlakukan sebagai pesan sekali tampil melalui session.                   |
-| I-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin H di-commit dan di-push secara manual oleh pengguna.                     |
+| I    | Selesai                         | Old input edit dipertahankan dan primary key invalid/record tidak ditemukan dibedakan.             |
+| J-K  | Belum dikerjakan pada tahap ini | Dilanjutkan setelah Poin I di-commit dan di-push secara manual oleh pengguna.                     |
 
 ## Verifikasi Poin H
 
@@ -73,6 +74,25 @@ Direktori P14 merupakan pengembangan terpisah dari P13. Artefak P13 tetap dijaga
 | UPDATE valid ID `4` | `302` ke `index.php#contact` | Data berubah dan redirect GET berhasil |
 | Reload halaman setelah update | GET ulang | Tidak mengirim ulang POST; record tidak bertambah atau diubah lagi |
 | Refresh kedua halaman | GET ulang | Flash success tidak boleh tampil kembali |
+
+## Verifikasi Poin I
+
+- Validasi update yang gagal menyimpan nilai formulir lama beserta `contact_id`.
+- Pada GET edit, old input hanya digunakan jika primary key-nya sama dengan record yang diminta.
+- Nilai awal database tetap digunakan jika tidak ada old input yang cocok.
+- Primary key update yang tidak valid menyimpan penanda blokir session; setelah redirect formulir tidak ditampilkan.
+- Record tidak ditemukan menampilkan pesan khusus dan tidak menampilkan formulir/tombol simpan.
+- Nilai minat yang dikirim ulang dipakai untuk memulihkan checkbox, bukan nilai lama dari database.
+
+### Hasil Aktual Pengujian Poin I
+
+| Skenario | Hasil |
+| --- | --- |
+| Edit ID `4` dengan email tidak valid | Redirect kembali ke ID `4`; email error dan nilai nama, semester, prodi, serta checkbox CSS yang dikirim tetap tampil |
+| Update dengan `contact_id=abc` | Redirect ke halaman kontak; pesan ID tidak valid tampil; formulir dan tombol simpan tidak ditampilkan |
+| Update ID `999999` dengan field valid | Pesan record tidak ditemukan tampil; formulir dan tombol simpan tidak ditampilkan |
+
+Seluruh uji Poin I mendapat HTTP `200` pada halaman hasil redirect. Uji memakai input tidak valid atau ID yang tidak tersedia sehingga tidak menjalankan perubahan database.
 
 Pengujian update Poin H menggunakan nama `Uji P14 H`, email `uji-p14h@example.com`, semester `6`, tanggal `2026-12-14`, jenis pesan `saran`, minat `HTML, CSS`, prodi `TI`, dan pesan `Uji PRG Poin H`. Setelah uji, record dikembalikan ke baseline `aufa dwiiiiiii`, email `Ghanwnwe@gmail.com`, semester `2`, tanggal `2026-12-07`, jenis pesan `pertanyaan`, minat `HTML`, prodi `SI`, dan pesan `dfwqqefv`.
 

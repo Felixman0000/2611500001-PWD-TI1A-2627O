@@ -98,6 +98,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 		if ($postedEditIdValid === false) {
 			$_SESSION["contact_form_status"] = "ID data tidak valid.";
+			$_SESSION["contact_form_blocked"] = true;
 			header("Location: index.php#contact");
 			exit;
 		}
@@ -136,6 +137,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		"prodi" => $prodi,
 		"pesan" => $pesan,
 	];
+	if ($aksiForm === "update") {
+		$contactFormData["contact_id"] = $postedEditIdValid;
+	}
 	$contactErrors = [];
 	$semesterNumber = filter_var($semesterForm, FILTER_VALIDATE_INT);
 	$date = preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $tanggal)
@@ -318,26 +322,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 $oldInput = $_SESSION["old_input"] ?? ($_SESSION["contact_form_old"] ?? []);
 $contactErrors = $_SESSION["form_errors"] ?? ($_SESSION["contact_form_errors"] ?? []);
 $contactFormStatus = $_SESSION["status_validasi"] ?? ($_SESSION["contact_form_status"] ?? "");
+$formBlocked = ($_SESSION["contact_form_blocked"] ?? false) === true;
 unset(
 	$_SESSION["contact_form_old"],
 	$_SESSION["contact_form_errors"],
 	$_SESSION["contact_form_status"],
 	$_SESSION["old_input"],
 	$_SESSION["form_errors"],
-	$_SESSION["status_validasi"]
+	$_SESSION["status_validasi"],
+	$_SESSION["contact_form_blocked"]
 );
 
 // P13: Menentukan mode formulir dan status record.
 $modeEdit = isset($_GET["id"]);
 $recordDitemukan = ($dataEdit !== null);
-// Menentukan sumber nilai awal formulir.
-$nilaiForm = $recordDitemukan ? $dataEdit : $oldInput;
+if ($formBlocked) {
+	$pesanEdit = $contactFormStatus;
+}
+$oldInputForEdit = $recordDitemukan
+	&& is_array($oldInput)
+	&& (int) ($oldInput["contact_id"] ?? 0) === (int) $dataEdit["id"];
+$nilaiForm = $oldInputForEdit
+	? array_merge($dataEdit, $oldInput)
+	: ($recordDitemukan ? $dataEdit : $oldInput);
 
 // Mengubah data minat dari database menjadi larik.
-$minatForm = $recordDitemukan
-	? array_map("trim", explode(",", $dataEdit["minat"]))
-	: ($oldInput["minat"] ?? []);
-$formDapatDitampilkan = (!$modeEdit || $recordDitemukan);
+$minatForm = $oldInputForEdit
+	? ($oldInput["minat"] ?? [])
+	: ($recordDitemukan
+		? array_map("trim", explode(",", $dataEdit["minat"]))
+		: ($oldInput["minat"] ?? []));
+$formDapatDitampilkan = (!$modeEdit || $recordDitemukan) && !$formBlocked;
 $contactData = $_SESSION["form_data"] ?? [];
 $contactLabels = [
 	"nama" => "Nama Lengkap",
