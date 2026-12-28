@@ -120,6 +120,23 @@ Hasil aktual:
 - Status pemeriksaan: berhasil.
 - Catatan kendala: tidak ada.
 
+## B.3 Pemeriksaan Basis Data dan Tabel Kontak
+
+- Nama basis data: `db_pwd_2611500001`.
+- Nama tabel: `tbl_kontak_2611500001`.
+- Atribut primary key: `id`.
+- Tipe data `id`: `INT`.
+- `AUTO_INCREMENT`: ya.
+- Jumlah record saat pemeriksaan: 4.
+- Record tersedia untuk pengujian: ID `1`, `2`, `4`, dan `5`.
+- Basis data tersedia: ya.
+- Tabel kontak tersedia: ya.
+- Struktur atribut sesuai: ya.
+- Primary key dan `AUTO_INCREMENT` sesuai: ya.
+- Record kontak tersedia: ya.
+- Status pemeriksaan: berhasil.
+- Catatan kendala: tidak ada.
+
 Hasil aktual:
 
 - Aplikasi P14 merespons HTTP `200`.
