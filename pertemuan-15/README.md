@@ -70,3 +70,12 @@ Operasi CREATE, READ, dan UPDATE dari P14 tetap dipertahankan.
 - Penutupan statement: `mysqli_stmt_close()`.
 - Pengujian fungsional: dilakukan pada tahap G.
 - Status: kode DELETE telah ditambahkan.
+
+### F. Menerapkan PRG dan Flash Message
+
+- Pengalihan: `index.php#contact` setelah pemrosesan DELETE.
+- Pola: Post-Redirect-Get (PRG).
+- Pesan: keberhasilan dan kesalahan melalui session.
+- Penampilan pesan: menggunakan mekanisme flash message P14.
+- Pengujian fungsional: dilakukan pada tahap G.
+- Status: pemeriksaan kode selesai.
