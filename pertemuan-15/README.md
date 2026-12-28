@@ -79,3 +79,23 @@ Operasi CREATE, READ, dan UPDATE dari P14 tetap dipertahankan.
 - Penampilan pesan: menggunakan mekanisme flash message P14.
 - Pengujian fungsional: dilakukan pada tahap G.
 - Status: pemeriksaan kode selesai.
+
+### G. Menambahkan Formulir DELETE
+
+- Berkas: `index.php` dan `style.css`.
+- Formulir: POST dengan nilai `aksi` dan `id`.
+- Konfirmasi: JavaScript `confirm()`.
+- Tampilan: tombol Edit dan Delete pada setiap record.
+- Pengujian pembatalan penghapusan: berhasil.
+- Pengujian penghapusan dan pesan flash: berhasil.
+- Pemeriksaan data setelah halaman dimuat ulang: berhasil.
+- Status: selesai.
+
+Hasil aktual:
+
+- Pengujian pembatalan pada record ID `4` mempertahankan record.
+- Pengujian penghapusan melalui browser berhasil menghapus record ID `3` dan menampilkan `Data berhasil dihapus`.
+- Pengujian HTTP valid DELETE berhasil menghapus record uji ID `6`.
+- Pengujian `id=abc` menghasilkan HTTP `302` dan pesan ID tidak valid.
+- Pengujian `id=999999` menghasilkan HTTP `302` dan pesan record tidak ditemukan.
+- Refresh berikutnya tidak menampilkan flash message DELETE kembali.
