@@ -33,3 +33,13 @@ Operasi CREATE, READ, dan UPDATE dari P14 tetap dipertahankan.
 - Fokus pengembangan: penghapusan data melalui POST dan integrasi CRUD pada satu tabel.
 - Status: ruang lingkup pengembangan telah dipahami.
 - Perubahan kode: belum dilakukan pada tahap ini.
+
+### Tahap C - Memahami Konsep dan Alur Operasi DELETE
+
+- Operasi: DELETE berdasarkan primary key (`id`).
+- Metode pengiriman: POST setelah konfirmasi pengguna.
+- Pemrosesan: validasi primary key dan MySQLi Prepared Statement.
+- Penanganan hasil: PRG dan flash message berbasis session.
+- Tujuan penghapusan: satu record pada tabel `tbl_kontak_2611500001`.
+- Perubahan kode: belum dilakukan pada tahap ini.
+- Status: alur operasi DELETE telah dipahami.
