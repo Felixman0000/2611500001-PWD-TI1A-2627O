@@ -108,3 +108,21 @@ Hasil aktual:
 - Lingkungan pengerjaan: Laragon dan localhost.
 - Pengumpulan: repositori GitHub dan LMS.
 - Status: persiapan teknis dan materi telah diperiksa.
+
+## B.1 Pemeriksaan Artefak P14
+
+- Direktori sumber: `pertemuan-14/`.
+- Status aplikasi: dapat dijalankan.
+- Fitur READ: data berhasil ditampilkan.
+- Fitur CREATE: berhasil.
+- Fitur UPDATE: berhasil.
+- Fitur DELETE: belum tersedia pada baseline P14.
+- Status pemeriksaan: berhasil.
+- Catatan kendala: tidak ada.
+
+Hasil aktual:
+
+- Aplikasi P14 merespons HTTP `200`.
+- CREATE sementara berhasil menyimpan record uji.
+- UPDATE sementara berhasil mengubah record uji.
+- Record uji dibersihkan setelah pemeriksaan.
