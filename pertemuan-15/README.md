@@ -50,3 +50,11 @@ Operasi CREATE, READ, dan UPDATE dari P14 tetap dipertahankan.
 - Lokasi: pemeriksaan daftar aksi formulir POST.
 - Aksi yang diizinkan: `tambah`, `update`, dan `hapus`.
 - Status: selesai.
+
+### D.2 Validasi Primary Key DELETE
+
+- Berkas: `index.php`.
+- Variabel: `$idInput` dan `$idHapus`.
+- Validasi: `FILTER_VALIDATE_INT` dengan minimum `1`.
+- Status: kode validasi telah ditambahkan.
+- Pengujian fungsional: dilakukan pada tahap G.
