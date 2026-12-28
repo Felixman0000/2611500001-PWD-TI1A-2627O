@@ -228,6 +228,55 @@ footer p {
   color: #2e7d32;
 }
 
+/* P15 */
+.aksi-data {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aksi-data form {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.aksi-data .btn-edit,
+.aksi-data .btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 14px;
+  margin: 0;
+  border: none;
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.aksi-data .btn-edit {
+  background-color: #f59e0b;
+}
+
+.aksi-data .btn-edit:hover {
+  background-color: #d97706;
+}
+
+.aksi-data .btn-delete {
+  background-color: #dc2626;
+}
+
+.aksi-data .btn-delete:hover {
+  background-color: #b91c1c;
+}
+
 /* Database Contacts */
 .database-contacts {
   margin-top: 20px;

@@ -710,7 +710,15 @@ switch ($programStudi) {
 							<article class="contact-card">
 								<h4><?= bersihkan((string) ($kontak["nama"] ?? "")) ?></h4>
 								<p><strong>ID:</strong> <?= bersihkan((string) ($kontak["id"] ?? "")) ?></p>
-								<p><a href="index.php?id=<?= bersihkan((string) ($kontak["id"] ?? "")) ?>#contact">Edit</a></p>
+								<div class="aksi-data">
+									<a class="btn-edit" href="index.php?id=<?= bersihkan((string) ($kontak["id"] ?? "")) ?>#contact">Edit</a>
+									<form action="index.php" method="post"
+										onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
+										<input type="hidden" name="aksi" value="hapus" />
+										<input type="hidden" name="id" value="<?= bersihkan((string) ($kontak["id"] ?? "")) ?>" />
+										<button class="btn-delete" type="submit">Delete</button>
+									</form>
+								</div>
 								<p><strong>Email:</strong> <?= bersihkan((string) ($kontak["email"] ?? "")) ?></p>
 								<p><strong>Semester:</strong> <?= bersihkan((string) ($kontak["semester"] ?? "")) ?></p>
 								<p><strong>Tanggal:</strong> <?= bersihkan((string) ($kontak["tanggal"] ?? "")) ?></p>
@@ -764,7 +772,17 @@ switch ($programStudi) {
 								<td><?= bersihkan($kontak["minat"]) ?></td>
 								<td><?= bersihkan($kontak["prodi"]) ?></td>
 								<td><?= bersihkan($kontak["pesan"]) ?></td>
-								<td><a href="index.php?id=<?= rawurlencode((string) $kontak["id"]) ?>#contact">Edit</a></td>
+								<td>
+									<div class="aksi-data">
+										<a class="btn-edit" href="index.php?id=<?= rawurlencode((string) $kontak["id"]) ?>#contact">Edit</a>
+										<form action="index.php" method="post"
+											onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
+											<input type="hidden" name="aksi" value="hapus" />
+											<input type="hidden" name="id" value="<?= bersihkan((string) $kontak["id"]) ?>" />
+											<button class="btn-delete" type="submit">Delete</button>
+										</form>
+									</div>
+								</td>
 							</tr>
 						<?php endforeach; ?>
 					<?php endif; ?>
