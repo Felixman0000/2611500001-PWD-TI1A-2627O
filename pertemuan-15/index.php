@@ -97,7 +97,36 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 			$_SESSION["form_errors"] = ["ID data tidak valid. Penghapusan tidak dapat dilakukan."];
 			unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
 		} else {
-			// Proses DELETE ditambahkan pada bagian E.
+			$idHapus = (int) $idHapus;
+			$sqlDelete = "DELETE FROM tbl_kontak_2611500001 WHERE id = ?";
+			$stmtDelete = mysqli_prepare($koneksi, $sqlDelete);
+
+			if (!$stmtDelete) {
+				$deleteError = mysqli_error($koneksi) ?: "Prepare delete failed.";
+				error_log("Gagal menyiapkan kueri DELETE: " . $deleteError);
+				$_SESSION["form_errors"] = ["Kueri DELETE gagal disiapkan."];
+				unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+			} else {
+				if (!mysqli_stmt_bind_param($stmtDelete, "i", $idHapus)) {
+					$deleteError = mysqli_stmt_error($stmtDelete) ?: "Binding delete failed.";
+					error_log("Gagal mengikat parameter DELETE: " . $deleteError);
+					$_SESSION["form_errors"] = ["Penghapusan data gagal dijalankan."];
+					unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+				} elseif (!mysqli_stmt_execute($stmtDelete)) {
+					$deleteError = mysqli_stmt_error($stmtDelete) ?: "Executing delete failed.";
+					error_log("Gagal menjalankan kueri DELETE: " . $deleteError);
+					$_SESSION["form_errors"] = ["Penghapusan data gagal dijalankan."];
+					unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+				} elseif (mysqli_stmt_affected_rows($stmtDelete) === 1) {
+					$_SESSION["status_validasi"] = "Data berhasil dihapus.";
+					unset($_SESSION["form_errors"], $_SESSION["old_input"]);
+				} else {
+					$_SESSION["form_errors"] = ["Data tidak ditemukan atau tidak ada data yang dihapus."];
+					unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+				}
+
+				mysqli_stmt_close($stmtDelete);
+			}
 		}
 
 		header("Location: index.php#contact");
