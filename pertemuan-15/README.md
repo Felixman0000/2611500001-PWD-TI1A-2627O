@@ -126,3 +126,22 @@ Hasil aktual:
 - CREATE sementara berhasil menyimpan record uji.
 - UPDATE sementara berhasil mengubah record uji.
 - Record uji dibersihkan setelah pemeriksaan.
+
+## B.2 Pemeriksaan Struktur Direktori dan Lingkungan
+
+- Lokasi direktori proyek: `C:\laragon\www\2611500001-PWD-TI1A-2627O\pertemuan-15\`.
+- `index.php`: tersedia.
+- `fungsi.php`: tersedia.
+- `koneksi.php`: tersedia.
+- `script.js`: tersedia.
+- `style.css`: tersedia.
+- `README.md`: tersedia.
+- Direktori `img/` dan `Foto-Profil.jpg`: tersedia.
+- Apache: berjalan.
+- MySQL: berjalan.
+- Alamat aplikasi P15: `http://2611500001-pwd-ti1a-2627o.test/pertemuan-15/`.
+- Halaman utama: dapat diakses.
+- Tampilan profil dan navigasi: sesuai.
+- Penyajian data kontak: berhasil.
+- Status pemeriksaan: berhasil.
+- Catatan kendala: tidak ada.
