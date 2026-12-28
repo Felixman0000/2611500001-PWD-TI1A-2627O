@@ -99,3 +99,12 @@ Hasil aktual:
 - Pengujian `id=abc` menghasilkan HTTP `302` dan pesan ID tidak valid.
 - Pengujian `id=999999` menghasilkan HTTP `302` dan pesan record tidak ditemukan.
 - Refresh berikutnya tidak menampilkan flash message DELETE kembali.
+
+### H. Persiapan UAS
+
+- Ruang lingkup: pengembangan aplikasi CRUD satu tabel.
+- Materi: HTML, CSS, PHP, MySQLi, validasi, session, PRG, dan Git/GitHub.
+- Durasi UAS: 100 menit.
+- Lingkungan pengerjaan: Laragon dan localhost.
+- Pengumpulan: repositori GitHub dan LMS.
+- Status: persiapan teknis dan materi telah diperiksa.
