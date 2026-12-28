@@ -78,7 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		? trim($_POST["aksi"])
 		: "";
 
-	if (!in_array($aksiForm, ["tambah", "update"], true)) {
+	if (!in_array($aksiForm, ["tambah", "update", "hapus"], true)) {
 		$_SESSION["contact_form_status"] = "Aksi formulir tidak valid.";
 		header("Location: index.php#contact");
 		exit;
