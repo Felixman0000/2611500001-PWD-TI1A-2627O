@@ -43,3 +43,10 @@ Operasi CREATE, READ, dan UPDATE dari P14 tetap dipertahankan.
 - Tujuan penghapusan: satu record pada tabel `tbl_kontak_2611500001`.
 - Perubahan kode: belum dilakukan pada tahap ini.
 - Status: alur operasi DELETE telah dipahami.
+
+### D.1 Menambahkan Aksi DELETE
+
+- Berkas: `index.php`.
+- Lokasi: pemeriksaan daftar aksi formulir POST.
+- Aksi yang diizinkan: `tambah`, `update`, dan `hapus`.
+- Status: selesai.
