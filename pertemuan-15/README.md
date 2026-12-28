@@ -137,6 +137,22 @@ Hasil aktual:
 - Status pemeriksaan: berhasil.
 - Catatan kendala: tidak ada.
 
+## Hasil Pengujian Akhir P15
+
+- Sintaks PHP: `index.php`, `fungsi.php`, dan `koneksi.php` lolos `php -l`.
+- Akses aplikasi: P15 merespons HTTP `200`.
+- CREATE: berhasil menyimpan data baru dan menampilkan pesan sukses.
+- READ: kartu dan tabel menampilkan data kontak.
+- UPDATE: berhasil mengubah record uji dan menampilkan pesan sukses.
+- DELETE: berhasil menghapus record uji melalui POST dan prepared statement.
+- Pembatalan konfirmasi: record tetap tersedia.
+- Validasi primary key: `id=abc` ditolak.
+- Record tidak ditemukan: `id=999999` menghasilkan pesan kesalahan.
+- PRG: permintaan POST mengarah ke GET `index.php#contact`.
+- Flash message: pesan sukses tampil satu kali lalu dibersihkan.
+- Basis data akhir: 4 record tersedia pada ID `1`, `2`, `4`, dan `5`.
+- Ekspor: `db_pwd_2611500001.sql` memuat struktur tabel dan data akhir.
+
 Hasil aktual:
 
 - Aplikasi P14 merespons HTTP `200`.
