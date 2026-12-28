@@ -58,3 +58,15 @@ Operasi CREATE, READ, dan UPDATE dari P14 tetap dipertahankan.
 - Validasi: `FILTER_VALIDATE_INT` dengan minimum `1`.
 - Status: kode validasi telah ditambahkan.
 - Pengujian fungsional: dilakukan pada tahap G.
+
+### E. Menjalankan Operasi DELETE
+
+- Berkas: `index.php`.
+- Kueri: `DELETE FROM tbl_kontak_2611500001 WHERE id = ?`.
+- Pemrosesan: MySQLi Prepared Statement.
+- Parameter: `$idHapus` dengan tipe integer.
+- Pemeriksaan hasil: `mysqli_stmt_affected_rows()`.
+- Penanganan hasil: pesan keberhasilan atau kesalahan melalui session.
+- Penutupan statement: `mysqli_stmt_close()`.
+- Pengujian fungsional: dilakukan pada tahap G.
+- Status: kode DELETE telah ditambahkan.
